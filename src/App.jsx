@@ -9,10 +9,10 @@ const INITIAL_INCOME = 8450.00;
 const INITIAL_EXPENSES = 2134.50;
 
 const INITIAL_CATEGORIES = [
-  { id: 1, name: 'Vacas Navidad', amount: 850.00, percentage: 40, progress: 80, limit: 1062, icon: 'flight_takeoff' },
-  { id: 2, name: 'Salir / Restaurantes', amount: 320.00, percentage: 15, progress: 65, limit: 492, icon: 'restaurant' },
-  { id: 3, name: 'Gasolina', amount: 180.50, percentage: 8, progress: 45, limit: 401, icon: 'local_gas_station' },
-  { id: 4, name: 'DAZN', amount: 29.99, percentage: 2, progress: 90, limit: 33, icon: 'live_tv' }
+  { id: 1, name: 'Vacas Navidad', amount: 850.00, percentage: 40, icon: 'flight_takeoff' },
+  { id: 2, name: 'Salir / Restaurantes', amount: 320.00, percentage: 15, icon: 'restaurant' },
+  { id: 3, name: 'Gasolina', amount: 180.50, percentage: 8, icon: 'local_gas_station' },
+  { id: 4, name: 'DAZN', amount: 29.99, percentage: 2, icon: 'live_tv' }
 ];
 
 const INITIAL_INCOMES = [
@@ -79,24 +79,20 @@ export default function App() {
           updated = prevCategories.map(c => {
             if (c.name === matchedCategoryName) {
               const newAmt = c.amount + amount;
-              const newProgress = Math.round((newAmt / c.limit) * 100);
               return {
                 ...c,
-                amount: newAmt,
-                progress: newProgress
+                amount: newAmt
               };
             }
             return c;
           });
         } else {
           // Create new category if it doesn't exist
-          const defaultLimit = 300;
           const defaultIcons = {
             'Alimentación': 'local_mall',
             'Servicios': 'home',
             'Otros': 'payments'
           };
-          const newProgress = Math.round((amount / defaultLimit) * 100);
           
           updated = [
             ...prevCategories,
@@ -104,8 +100,6 @@ export default function App() {
               id: Date.now(),
               name: matchedCategoryName,
               amount: amount,
-              limit: defaultLimit,
-              progress: newProgress,
               percentage: 0,
               icon: defaultIcons[matchedCategoryName] || 'payments'
             }
@@ -189,7 +183,7 @@ export default function App() {
   };
 
   // Handle adding new custom category
-  const handleAddCategory = ({ name, limit, icon }) => {
+  const handleAddCategory = ({ name, icon }) => {
     setCategories(prev => {
       const updated = [
         ...prev,
@@ -197,8 +191,6 @@ export default function App() {
           id: Date.now(),
           name,
           amount: 0,
-          limit,
-          progress: 0,
           percentage: 0,
           icon
         }

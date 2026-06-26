@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 export default function ExpenseCategories({ categories, onAddCategory }) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCatName, setNewCatName] = useState('');
-  const [newCatLimit, setNewCatLimit] = useState('');
   const [newCatIcon, setNewCatIcon] = useState('local_mall');
 
   const defaultCategories = [
@@ -24,19 +23,17 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
 
   const handleCreateCategory = (e) => {
     e.preventDefault();
-    if (!newCatName || !newCatLimit) return;
+    if (!newCatName) return;
 
     if (onAddCategory) {
       onAddCategory({
         name: newCatName,
-        limit: parseFloat(newCatLimit),
         icon: newCatIcon
       });
     }
 
     // Reset and close
     setNewCatName('');
-    setNewCatLimit('');
     setNewCatIcon('local_mall');
     setShowAddModal(false);
   };
@@ -69,15 +66,7 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
             <h3 className="text-label-md font-label-md text-on-surface mb-1">{cat.name}</h3>
             <p className="text-headline-sm font-headline-sm text-on-surface">{formatCurrency(cat.amount)}</p>
 
-            {/* Barra de Progreso */}
-            <div className="w-full h-1.5 bg-surface-container-high rounded-full mt-4 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  cat.progress >= 90 ? 'bg-error' : 'bg-secondary-container'
-                }`}
-                style={{ width: `${Math.min(cat.progress, 100)}%` }}
-              ></div>
-            </div>
+            {/* Removed progress bar container since budget limit was removed */}
           </div>
         ))}
 
@@ -121,17 +110,7 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
                 />
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-label-sm font-label-sm text-on-surface-variant">Límite mensual (€)</label>
-                <input
-                  type="number"
-                  required
-                  placeholder="500"
-                  value={newCatLimit}
-                  onChange={(e) => setNewCatLimit(e.target.value)}
-                  className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none"
-                />
-              </div>
+              {/* Removed Monthly Limit input field */}
 
               <div className="flex flex-col gap-1">
                 <label className="text-label-sm font-label-sm text-on-surface-variant">Icono</label>
