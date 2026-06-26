@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme {
+  --color-outline-variant: #c3c6d7;
+  --color-inverse-surface: #283044;
+  --color-surface-container: #eaedff;
+  --color-background: #faf8ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface: #faf8ff;
+  --color-surface-container-low: #f2f3ff;
+  --color-on-secondary-container: #684000;
+  --color-on-primary-fixed-variant: #003ea8;
+  --color-inverse-primary: #b4c5ff;
+  --color-inverse-on-surface: #eef0ff;
+  --color-on-primary-fixed: #00174b;
+  --color-on-tertiary-fixed: #0b1c30;
+  --color-secondary-container: #fea619;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #eeefff;
+  --color-primary: #004ac6;
+  --color-surface-dim: #d2d9f4;
+  --color-on-tertiary-fixed-variant: #38485d;
+  --color-on-tertiary: #ffffff;
+  --color-on-secondary-fixed-variant: #653e00;
+  --color-on-error: #ffffff;
+  --color-tertiary-fixed: #d3e4fe;
+  --color-primary-fixed-dim: #b4c5ff;
+  --color-error-container: #ffdad6;
+  --color-surface-container-highest: #dae2fd;
+  --color-on-secondary: #ffffff;
+  --color-surface-bright: #faf8ff;
+  --color-outline: #737686;
+  --color-secondary: #855300;
+  --color-on-error-container: #93000a;
+  --color-on-surface-variant: #434655;
+  --color-tertiary: #46566c;
+  --color-on-surface: #131b2e;
+  --color-secondary-fixed-dim: #ffb95f;
+  --color-primary-fixed: #dbe1ff;
+  --color-tertiary-container: #5e6e85;
+  --color-on-background: #131b2e;
+  --color-primary-container: #2563eb;
+  --color-error: #ba1a1a;
+  --color-surface-variant: #dae2fd;
+  --color-surface-container-high: #e2e7ff;
+  --color-surface-tint: #0053db;
+  --color-on-secondary-fixed: #2a1700;
+  --color-tertiary-fixed-dim: #b7c8e1;
+  --color-on-tertiary-container: #e9f0ff;
+  --color-secondary-fixed: #ffddb8;
+
+  --spacing-gutter: 16px;
+  --spacing-stack-lg: 40px;
+  --spacing-container-padding-desktop: 40px;
+  --spacing-stack-sm: 12px;
+  --spacing-stack-md: 24px;
+  --spacing-base: 8px;
+  --spacing-container-padding-mobile: 24px;
+
+  --font-family-body-lg: Inter, sans-serif;
+  --font-family-headline-lg: Inter, sans-serif;
+  --font-family-headline-md: Inter, sans-serif;
+  --font-family-label-sm: Inter, sans-serif;
+  --font-family-headline-lg-mobile: Inter, sans-serif;
+  --font-family-body-md: Inter, sans-serif;
+  --font-family-label-md: Inter, sans-serif;
+  --font-family-headline-sm: Inter, sans-serif;
+
+  --font-size-body-lg: 18px;
+  --font-size-body-lg--line-height: 28px;
+  --font-size-body-lg--font-weight: 400;
+
+  --font-size-headline-lg: 32px;
+  --font-size-headline-lg--line-height: 40px;
+  --font-size-headline-lg--letter-spacing: -0.02em;
+  --font-size-headline-lg--font-weight: 700;
+
+  --font-size-headline-md: 24px;
+  --font-size-headline-md--line-height: 32px;
+  --font-size-headline-md--letter-spacing: -0.01em;
+  --font-size-headline-md--font-weight: 600;
+
+  --font-size-label-sm: 12px;
+  --font-size-label-sm--line-height: 16px;
+  --font-size-label-sm--font-weight: 600;
+
+  --font-size-headline-lg-mobile: 28px;
+  --font-size-headline-lg-mobile--line-height: 36px;
+  --font-size-headline-lg-mobile--letter-spacing: -0.02em;
+  --font-size-headline-lg-mobile--font-weight: 700;
+
+  --font-size-body-md: 16px;
+  --font-size-body-md--line-height: 24px;
+  --font-size-body-md--font-weight: 400;
+
+  --font-size-label-md: 14px;
+  --font-size-label-md--line-height: 20px;
+  --font-size-label-md--letter-spacing: 0.01em;
+  --font-size-label-md--font-weight: 500;
+
+  --font-size-headline-sm: 20px;
+  --font-size-headline-sm--line-height: 28px;
+  --font-size-headline-sm--letter-spacing: -0.01em;
+  --font-size-headline-sm--font-weight: 600;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+  -webkit-font-smoothing: antialiased;
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+}
+
+/* Scrollbar utility */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Ambient shadow */
+.ambient-shadow {
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+/* SVG Line Chart Styles */
+.line-chart-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.line-primary {
+  stroke: #004ac6;
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: all 0.3s ease-in-out;
+}
+.line-secondary {
+  stroke: #fea619;
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: all 0.3s ease-in-out;
+}
+.grid-line {
+  stroke: #e2e8f0;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.chart-point-primary {
+  fill: #ffffff;
+  stroke: #004ac6;
+  stroke-width: 2;
+  transition: r 0.2s ease-in-out;
+}
+.chart-point-primary:hover {
+  r: 6;
+}
+.chart-point-secondary {
+  fill: #ffffff;
+  stroke: #fea619;
+  stroke-width: 2;
+  transition: r 0.2s ease-in-out;
+}
+.chart-point-secondary:hover {
+  r: 6;
+}
+.chart-label {
+  fill: #737686;
+  font-size: 10px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+}
+.chart-area-primary {
+  fill: url(#primaryGradient);
+  opacity: 0.1;
+  transition: all 0.3s ease-in-out;
+}
+
+/* Donut Chart SVG Styles */
+.donut-segment {
+  fill: transparent;
+  stroke-width: 16;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.5s ease-in-out, stroke-dashoffset 0.5s ease-in-out;
+}
+
+/* Safe area padding utilities */
+.pb-safe {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+

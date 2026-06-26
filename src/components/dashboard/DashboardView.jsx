@@ -1,0 +1,47 @@
+import React, { useState } from 'react';
+import BalanceCircle from './BalanceCircle';
+import MonthlyTabs from './MonthlyTabs';
+import SummaryCards from './SummaryCards';
+import QuickAddForm from './QuickAddForm';
+import IncomeList from './IncomeList';
+import ExpenseCategories from './ExpenseCategories';
+
+export default function DashboardView({
+  balance,
+  income,
+  expenses,
+  savings,
+  incomes,
+  categories,
+  onAddTransaction,
+  onAddCategory
+}) {
+  const [activeMonth, setActiveMonth] = useState('AGOSTO');
+
+  return (
+    <main className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pt-6 pb-stack-lg flex flex-col gap-stack-lg">
+      {/* Círculo de Balance Bancario */}
+      <BalanceCircle balance={balance} />
+
+      {/* Selector de Meses */}
+      <MonthlyTabs activeMonth={activeMonth} setActiveMonth={setActiveMonth} />
+
+      {/* Resumen de Cuentas (Tarjetas) */}
+      <SummaryCards income={income} expenses={expenses} savings={savings} />
+
+      {/* Sección principal: Formularios y Listas */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-stack-lg lg:gap-gutter">
+        {/* Columna Izquierda: Añadir Rápido e Ingresos */}
+        <div className="lg:col-span-5 flex flex-col gap-stack-lg">
+          <QuickAddForm onAddTransaction={onAddTransaction} />
+          <IncomeList incomes={incomes} />
+        </div>
+
+        {/* Columna Derecha: Gastos por Categoría */}
+        <div className="lg:col-span-7">
+          <ExpenseCategories categories={categories} onAddCategory={onAddCategory} />
+        </div>
+      </div>
+    </main>
+  );
+}
