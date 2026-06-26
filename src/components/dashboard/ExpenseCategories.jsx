@@ -78,9 +78,6 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
                 style={{ width: `${Math.min(cat.progress, 100)}%` }}
               ></div>
             </div>
-            <p className="text-[10px] text-on-surface-variant mt-2 text-right">
-              {cat.progress}% del presupuesto
-            </p>
           </div>
         ))}
 

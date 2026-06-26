@@ -43,83 +43,148 @@ export default function App() {
   }, [isDarkMode]);
 
   // Handle transaction insertion
-  const handleAddTransaction = ({ amount, category }) => {
-    let matchedCategoryName = '';
-    
-    // Map form category option to existing category name
-    switch (category) {
-      case 'groceries':
-        matchedCategoryName = 'Alimentación';
-        break;
-      case 'utilities':
-        matchedCategoryName = 'Servicios';
-        break;
-      case 'entertainment':
-      case 'dining':
-        matchedCategoryName = 'Salir / Restaurantes';
-        break;
-      case 'transport':
-        matchedCategoryName = 'Gasolina';
-        break;
-      default:
-        matchedCategoryName = 'Otros';
-    }
-
-    // Update balance and expenses
-    const newBalance = balance - amount;
-    const newExpenses = expenses + amount;
-    
-    setBalance(newBalance);
-    setExpenses(newExpenses);
-
-    // Update categories
-    setCategories(prevCategories => {
-      let categoryExists = prevCategories.some(c => c.name === matchedCategoryName);
-      let updated = [];
-
-      if (categoryExists) {
-        updated = prevCategories.map(c => {
-          if (c.name === matchedCategoryName) {
-            const newAmt = c.amount + amount;
-            const newProgress = Math.round((newAmt / c.limit) * 100);
-            return {
-              ...c,
-              amount: newAmt,
-              progress: newProgress
-            };
-          }
-          return c;
-        });
-      } else {
-        // Create new category if it doesn't exist (e.g. Alimentación, Servicios)
-        const defaultLimit = 300;
-        const defaultIcons = {
-          'Alimentación': 'local_mall',
-          'Servicios': 'home',
-          'Otros': 'payments'
-        };
-        const newProgress = Math.round((amount / defaultLimit) * 100);
-        
-        updated = [
-          ...prevCategories,
-          {
-            id: Date.now(),
-            name: matchedCategoryName,
-            amount: amount,
-            limit: defaultLimit,
-            progress: newProgress,
-            percentage: 0,
-            icon: defaultIcons[matchedCategoryName] || 'payments'
-          }
-        ];
+  const handleAddTransaction = ({ type = 'expense', amount, category }) => {
+    if (type === 'expense') {
+      let matchedCategoryName = '';
+      
+      // Map form category option to existing category name
+      switch (category) {
+        case 'groceries':
+          matchedCategoryName = 'Alimentación';
+          break;
+        case 'utilities':
+          matchedCategoryName = 'Servicios';
+          break;
+        case 'entertainment':
+        case 'dining':
+          matchedCategoryName = 'Salir / Restaurantes';
+          break;
+        case 'transport':
+          matchedCategoryName = 'Gasolina';
+          break;
+        default:
+          matchedCategoryName = 'Otros';
       }
 
-      // Recalculate percentages relative to new expenses total
-      const totalAmt = updated.reduce((sum, c) => sum + c.amount, 0);
-      return updated.map(c => ({
-        ...c,
-        percentage: totalAmt > 0 ? Math.round((c.amount / totalAmt) * 100) : 0
-      }));
+      // Update balance and expenses
+      setBalance(prev => prev - amount);
+      setExpenses(prev => prev + amount);
+
+      // Update categories
+      setCategories(prevCategories => {
+        let categoryExists = prevCategories.some(c => c.name === matchedCategoryName);
+        let updated = [];
+
+        if (categoryExists) {
+          updated = prevCategories.map(c => {
+            if (c.name === matchedCategoryName) {
+              const newAmt = c.amount + amount;
+              const newProgress = Math.round((newAmt / c.limit) * 100);
+              return {
+                ...c,
+                amount: newAmt,
+                progress: newProgress
+              };
+            }
+            return c;
+          });
+        } else {
+          // Create new category if it doesn't exist
+          const defaultLimit = 300;
+          const defaultIcons = {
+            'Alimentación': 'local_mall',
+            'Servicios': 'home',
+            'Otros': 'payments'
+          };
+          const newProgress = Math.round((amount / defaultLimit) * 100);
+          
+          updated = [
+            ...prevCategories,
+            {
+              id: Date.now(),
+              name: matchedCategoryName,
+              amount: amount,
+              limit: defaultLimit,
+              progress: newProgress,
+              percentage: 0,
+              icon: defaultIcons[matchedCategoryName] || 'payments'
+            }
+          ];
+        }
+
+        // Recalculate percentages relative to new expenses total
+        const totalAmt = updated.reduce((sum, c) => sum + c.amount, 0);
+        return updated.map(c => ({
+          ...c,
+          percentage: totalAmt > 0 ? Math.round((c.amount / totalAmt) * 100) : 0
+        }));
+      });
+    } else {
+      // Type is 'income'
+      setBalance(prev => prev + amount);
+      setIncome(prev => prev + amount);
+
+      // Map category choice to income list item name
+      let targetIncomeName = '';
+      let targetDescription = 'Ingresos Extra';
+      let icon = 'payments';
+
+      if (category === 'salary_alex') {
+        targetIncomeName = 'Sueldo Alex';
+        targetDescription = 'Salario Mensual';
+        icon = 'work';
+      } else if (category === 'salary_aroa') {
+        targetIncomeName = 'Sueldo Aroa';
+        targetDescription = 'Salario Mensual';
+        icon = 'work';
+      } else if (category === 'extra') {
+        targetIncomeName = 'Ingreso Extra';
+        targetDescription = 'Ingresos Adicionales';
+        icon = 'payments';
+      } else {
+        targetIncomeName = 'Otros Ingresos';
+        targetDescription = 'Otros Conceptos';
+        icon = 'payments';
+      }
+
+      setIncomes(prevIncomes => {
+        let incomeExists = prevIncomes.some(inc => inc.name === targetIncomeName);
+        if (incomeExists) {
+          return prevIncomes.map(inc => {
+            if (inc.name === targetIncomeName) {
+              return {
+                ...inc,
+                amount: inc.amount + amount
+              };
+            }
+            return inc;
+          });
+        } else {
+          return [
+            ...prevIncomes,
+            {
+              id: Date.now(),
+              name: targetIncomeName,
+              description: targetDescription,
+              amount: amount,
+              icon: icon
+            }
+          ];
+        }
+      });
+    }
+  };
+
+  const handleUpdateBalance = (newBalance) => {
+    setBalance(newBalance);
+  };
+
+  const handleUpdateIncome = (updatedIncome) => {
+    setIncomes(prev => {
+      const updated = prev.map(inc => inc.id === updatedIncome.id ? updatedIncome : inc);
+      const totalIncome = updated.reduce((sum, inc) => sum + inc.amount, 0);
+      setIncome(totalIncome);
+      return updated;
     });
   };
 
@@ -184,6 +249,8 @@ export default function App() {
             categories={categories}
             onAddTransaction={handleAddTransaction}
             onAddCategory={handleAddCategory}
+            onUpdateBalance={handleUpdateBalance}
+            onUpdateIncome={handleUpdateIncome}
           />
         )}
 

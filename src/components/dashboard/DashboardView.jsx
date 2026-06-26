@@ -14,14 +14,16 @@ export default function DashboardView({
   incomes,
   categories,
   onAddTransaction,
-  onAddCategory
+  onAddCategory,
+  onUpdateBalance,
+  onUpdateIncome
 }) {
   const [activeMonth, setActiveMonth] = useState('AGOSTO');
 
   return (
     <main className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pt-6 pb-stack-lg flex flex-col gap-stack-lg">
       {/* Círculo de Balance Bancario */}
-      <BalanceCircle balance={balance} />
+      <BalanceCircle balance={balance} onUpdateBalance={onUpdateBalance} />
 
       {/* Selector de Meses */}
       <MonthlyTabs activeMonth={activeMonth} setActiveMonth={setActiveMonth} />
@@ -34,7 +36,7 @@ export default function DashboardView({
         {/* Columna Izquierda: Añadir Rápido e Ingresos */}
         <div className="lg:col-span-5 flex flex-col gap-stack-lg">
           <QuickAddForm onAddTransaction={onAddTransaction} />
-          <IncomeList incomes={incomes} />
+          <IncomeList incomes={incomes} onUpdateIncome={onUpdateIncome} />
         </div>
 
         {/* Columna Derecha: Gastos por Categoría */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 export default function QuickAddForm({ onAddTransaction }) {
+  const [txType, setTxType] = useState('expense'); // 'expense' | 'income'
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
   const [error, setError] = useState('');
@@ -23,6 +24,7 @@ export default function QuickAddForm({ onAddTransaction }) {
     setSuccess(true);
     if (onAddTransaction) {
       onAddTransaction({
+        type: txType,
         amount: parseFloat(amount),
         category
       });
@@ -38,10 +40,45 @@ export default function QuickAddForm({ onAddTransaction }) {
 
   return (
     <section className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
-      <h2 className="text-headline-sm font-headline-sm text-on-surface mb-6 flex items-center gap-2">
+      <h2 className="text-headline-sm font-headline-sm text-on-surface mb-4 flex items-center gap-2">
         <span className="material-symbols-outlined text-primary">add_circle</span>
         Añadir Rápido
       </h2>
+
+      {/* Selector Gasto / Ingreso */}
+      <div className="flex gap-2 mb-4 bg-surface-container-low p-1 rounded-lg border border-outline-variant/30">
+        <button
+          type="button"
+          onClick={() => {
+            setTxType('expense');
+            setCategory('');
+            setError('');
+          }}
+          className={`flex-1 py-2 text-label-sm rounded-md transition-all ${
+            txType === 'expense'
+              ? 'bg-primary text-on-primary font-bold shadow-sm'
+              : 'text-on-surface-variant hover:bg-surface-container-high'
+          }`}
+        >
+          Gasto
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setTxType('income');
+            setCategory('');
+            setError('');
+          }}
+          className={`flex-1 py-2 text-label-sm rounded-md transition-all ${
+            txType === 'income'
+              ? 'bg-primary text-on-primary font-bold shadow-sm'
+              : 'text-on-surface-variant hover:bg-surface-container-high'
+          }`}
+        >
+          Ingreso
+        </button>
+      </div>
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {error && (
           <div className="text-error bg-error-container/40 border border-error/20 p-3 rounded-lg text-label-sm">
@@ -82,11 +119,22 @@ export default function QuickAddForm({ onAddTransaction }) {
               <option value="" disabled>
                 Seleccionar categoría...
               </option>
-              <option value="groceries">Alimentación</option>
-              <option value="utilities">Servicios (Agua, Luz...)</option>
-              <option value="entertainment">Ocio / Salir</option>
-              <option value="dining">Restaurantes</option>
-              <option value="transport">Transporte / Gasolina</option>
+              {txType === 'expense' ? (
+                <>
+                  <option value="groceries">Alimentación</option>
+                  <option value="utilities">Servicios (Agua, Luz...)</option>
+                  <option value="entertainment">Ocio / Salir</option>
+                  <option value="dining">Restaurantes</option>
+                  <option value="transport">Transporte / Gasolina</option>
+                </>
+              ) : (
+                <>
+                  <option value="salary_alex">Sueldo Alex</option>
+                  <option value="salary_aroa">Sueldo Aroa</option>
+                  <option value="extra">Ingreso Extra</option>
+                  <option value="other">Otros</option>
+                </>
+              )}
             </select>
             <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">
               expand_more
@@ -99,7 +147,7 @@ export default function QuickAddForm({ onAddTransaction }) {
           className="mt-2 w-full bg-primary text-on-primary py-4 rounded-lg text-label-md font-label-md hover:bg-on-primary-fixed-variant transition-colors active:scale-[0.98] h-[56px] flex items-center justify-center gap-2 shadow-sm"
         >
           <span className="material-symbols-outlined text-[20px]">check</span>
-          Añadir Transacción
+          {txType === 'expense' ? 'Añadir Gasto' : 'Añadir Ingreso'}
         </button>
       </form>
     </section>
