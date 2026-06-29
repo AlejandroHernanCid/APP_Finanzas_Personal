@@ -1,22 +1,7 @@
 import React, { useState } from 'react';
 
 export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: '¡Buen trabajo! Has ahorrado un 40% este mes.', read: false },
-    { id: 2, text: 'Tu sueldo de Alex ha sido registrado con éxito.', read: true },
-    { id: 3, text: 'Alerta: El presupuesto de Salir está al 65%.', read: true }
-  ]);
 
-  const toggleNotifications = () => {
-    setShowNotifications(!showNotifications);
-  };
-
-  const markAllAsRead = () => {
-    setNotifications(notifications.map(n => ({ ...n, read: true })));
-  };
-
-  const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
     <>
@@ -75,47 +60,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
             Ajustes
           </button>
 
-          {/* Botón Notificaciones */}
-          <div className="relative">
-            <button
-              onClick={toggleNotifications}
-              className="text-on-surface hover:bg-surface-container-low transition-colors p-2 rounded-full active:opacity-80 relative"
-            >
-              <span className="material-symbols-outlined block" style={{ fontVariationSettings: "'FILL' 1" }}>
-                notifications
-              </span>
-              {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface"></span>
-              )}
-            </button>
 
-            {/* Dropdown Notificaciones Desktop */}
-            {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-xl z-50 p-4 animate-fade-in">
-                <div className="flex justify-between items-center mb-3">
-                  <h3 className="font-bold text-on-surface text-label-md">Notificaciones</h3>
-                  {unreadCount > 0 && (
-                    <button onClick={markAllAsRead} className="text-primary text-[11px] font-semibold hover:underline">
-                      Marcar todo como leído
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-col gap-2 max-h-60 overflow-y-auto">
-                  {notifications.map(n => (
-                    <div
-                      key={n.id}
-                      className={`p-2.5 rounded-lg border text-xs transition-colors ${n.read
-                        ? 'bg-surface border-surface-container-high text-on-surface-variant'
-                        : 'bg-primary-fixed/20 border-primary-fixed-dim text-on-surface font-medium'
-                        }`}
-                    >
-                      {n.text}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
 
           {/* Botón Cerrar Sesión */}
           {onSignOut && (
@@ -152,47 +97,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
         </div>
 
 
-        {/* Botón Notificaciones Móvil */}
-        <div className="relative">
-          <button
-            onClick={toggleNotifications}
-            className="text-on-surface hover:bg-surface-container-low transition-colors p-2 rounded-full active:opacity-80 relative"
-          >
-            <span className="material-symbols-outlined block" style={{ fontVariationSettings: "'FILL' 0" }}>
-              notifications
-            </span>
-            {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface"></span>
-            )}
-          </button>
 
-          {/* Dropdown Notificaciones Móvil */}
-          {showNotifications && (
-            <div className="absolute right-0 mt-2 w-72 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-xl z-50 p-4">
-              <div className="flex justify-between items-center mb-3">
-                <h3 className="font-bold text-on-surface text-label-md">Notificaciones</h3>
-                {unreadCount > 0 && (
-                  <button onClick={markAllAsRead} className="text-primary text-[11px] font-semibold hover:underline">
-                    Marcar leído
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-col gap-2 max-h-48 overflow-y-auto">
-                {notifications.map(n => (
-                  <div
-                    key={n.id}
-                    className={`p-2 rounded-lg border text-[11px] ${n.read
-                      ? 'bg-surface border-surface-container-high text-on-surface-variant'
-                      : 'bg-primary-fixed/20 border-primary-fixed-dim text-on-surface font-medium'
-                      }`}
-                  >
-                    {n.text}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
       </header>
 
       {/* BottomNavBar (Mobile) */}
