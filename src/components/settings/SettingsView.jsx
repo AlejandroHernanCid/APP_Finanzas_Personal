@@ -98,11 +98,15 @@ export default function SettingsView({
         {/* Compartir Cuenta (Parejas) */}
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high">
           <h2 className="text-headline-sm font-headline-sm text-on-surface mb-4 flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary">favorite</span>
+            <span className="material-symbols-outlined text-primary">group</span>
             Compartir Cuenta
           </h2>
-          <p className="text-xs text-on-surface-variant mb-4">
+          <p className="text-xs text-on-surface-variant mb-1">
             Comparte tus gastos e ingresos en tiempo real. Al aceptar una invitación, ambas cuentas verán y editarán los mismos datos.
+          </p>
+          <p className="text-xs text-on-surface-variant mb-4 flex items-center gap-1">
+            <span className="material-symbols-outlined text-[14px] text-outline">info</span>
+            La persona invitada debe tener una cuenta creada previamente en True Balance.
           </p>
 
           {activeShare ? (

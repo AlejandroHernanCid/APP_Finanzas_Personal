@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Navbar from './components/layout/Navbar';
 import DashboardView from './components/dashboard/DashboardView';
 import ReportsView from './components/reports/ReportsView';
@@ -41,6 +41,59 @@ export default function App() {
   // Shared accounts state
   const [effectiveUserId, setEffectiveUserId] = useState(null);
   const [shares, setShares] = useState({ sent: [], received: [] });
+
+  // Pull-to-refresh state
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const touchStartY = useRef(0);
+  const isPulling = useRef(false);
+  const PULL_THRESHOLD = 80;
+
+  const handleRefresh = useCallback(async () => {
+    if (!session?.user?.id) return;
+    setIsRefreshing(true);
+    await loadUserData(session.user.id, activeMonth);
+    await fetchShares();
+    setIsRefreshing(false);
+  }, [session, activeMonth]);
+
+  useEffect(() => {
+    const onTouchStart = (e) => {
+      if (window.scrollY === 0) {
+        touchStartY.current = e.touches[0].clientY;
+        isPulling.current = true;
+      }
+    };
+
+    const onTouchMove = (e) => {
+      if (!isPulling.current) return;
+      const diff = e.touches[0].clientY - touchStartY.current;
+      if (diff > 0 && window.scrollY === 0) {
+        setPullDistance(Math.min(diff * 0.5, 120));
+      } else {
+        isPulling.current = false;
+        setPullDistance(0);
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (pullDistance >= PULL_THRESHOLD && !isRefreshing) {
+        handleRefresh();
+      }
+      isPulling.current = false;
+      setPullDistance(0);
+    };
+
+    document.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.addEventListener('touchmove', onTouchMove, { passive: true });
+    document.addEventListener('touchend', onTouchEnd, { passive: true });
+
+    return () => {
+      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('touchmove', onTouchMove);
+      document.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [pullDistance, isRefreshing, handleRefresh]);
 
   // Subscribe to Auth Session changes
   useEffect(() => {
@@ -799,6 +852,18 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-on-background pb-[100px] md:pb-0 font-body-md transition-colors duration-250">
+      {/* Pull-to-refresh indicator */}
+      {(pullDistance > 0 || isRefreshing) && (
+        <div
+          className="fixed top-0 left-0 right-0 z-[60] flex justify-center items-center transition-all duration-200"
+          style={{ height: isRefreshing ? '48px' : `${pullDistance}px` }}
+        >
+          <div className={`w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full ${isRefreshing ? 'animate-spin' : ''}`}
+            style={{ opacity: Math.min(pullDistance / PULL_THRESHOLD, 1), transform: `rotate(${pullDistance * 3}deg)` }}
+          />
+        </div>
+      )}
+
       {/* Barra de Navegación común */}
       <Navbar activeTab={activeTab} setActiveTab={setActiveTab} user={session.user} onSignOut={handleSignOut} />
 
