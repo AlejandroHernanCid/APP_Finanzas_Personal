@@ -731,6 +731,12 @@ export default function App() {
 
     try {
       await supabase.from('incomes').delete().eq('id', incomeId);
+      await supabase
+        .from('transactions')
+        .delete()
+        .eq('user_id', effectiveUserId)
+        .eq('category_name', target.name)
+        .eq('month', activeMonth);
       await supabase.from('globals').update({ balance: newBalance }).eq('user_id', effectiveUserId);
       await loadUserData(session.user.id, activeMonth);
     } catch (err) {
@@ -875,6 +881,12 @@ export default function App() {
 
     try {
       await supabase.from('categories').delete().eq('id', catId);
+      await supabase
+        .from('transactions')
+        .delete()
+        .eq('user_id', effectiveUserId)
+        .eq('category_name', target.name)
+        .eq('month', activeMonth);
       await supabase.from('globals').update({ balance: newBalance }).eq('user_id', effectiveUserId);
       await loadUserData(session.user.id, activeMonth);
     } catch (err) {
