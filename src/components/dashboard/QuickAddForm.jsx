@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function QuickAddForm({ onAddTransaction }) {
+export default function QuickAddForm({ onAddTransaction, categories = [] }) {
   const [txType, setTxType] = useState('expense'); // 'expense' | 'income'
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
@@ -121,11 +121,11 @@ export default function QuickAddForm({ onAddTransaction }) {
               </option>
               {txType === 'expense' ? (
                 <>
-                  <option value="groceries">Alimentación</option>
-                  <option value="utilities">Servicios (Agua, Luz...)</option>
-                  <option value="entertainment">Ocio / Salir</option>
-                  <option value="dining">Restaurantes</option>
-                  <option value="transport">Transporte / Gasolina</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
                 </>
               ) : (
                 <>

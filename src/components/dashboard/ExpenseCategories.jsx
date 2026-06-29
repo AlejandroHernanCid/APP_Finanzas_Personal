@@ -1,9 +1,28 @@
 import React, { useState } from 'react';
 
+const PRESET_ICONS = [
+  { name: 'shopping_bag', label: 'Compras' },
+  { name: 'local_dining', label: 'Comida' },
+  { name: 'home', label: 'Hogar' },
+  { name: 'directions_car', label: 'Transporte' },
+  { name: 'fitness_center', label: 'Deporte' },
+  { name: 'airplane_ticket', label: 'Viajes' },
+  { name: 'school', label: 'Estudios' },
+  { name: 'medical_services', label: 'Salud' },
+  { name: 'sports_esports', label: 'Ocio' },
+  { name: 'payments', label: 'Facturas' },
+  { name: 'pets', label: 'Mascotas' },
+  { name: 'spa', label: 'Belleza' },
+  { name: 'celebration', label: 'Fiesta' },
+  { name: 'work', label: 'Trabajo' },
+  { name: 'wifi', label: 'Internet' },
+  { name: 'live_tv', label: 'Streaming' }
+];
+
 export default function ExpenseCategories({ categories, onAddCategory }) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCatName, setNewCatName] = useState('');
-  const [newCatIcon, setNewCatIcon] = useState('local_mall');
+  const [newCatIcon, setNewCatIcon] = useState('shopping_bag');
 
   const defaultCategories = [
     { id: 1, name: 'Vacas Navidad', amount: 850.00, percentage: 15, progress: 80, icon: 'flight_takeoff' },
@@ -34,7 +53,7 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
 
     // Reset and close
     setNewCatName('');
-    setNewCatIcon('local_mall');
+    setNewCatIcon('shopping_bag');
     setShowAddModal(false);
   };
 
@@ -87,52 +106,67 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
       {/* Modal para añadir categoría */}
       {showAddModal && (
         <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest rounded-xl max-w-sm w-full p-6 shadow-2xl border border-outline-variant animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-xl max-w-md w-full p-6 shadow-2xl border border-outline-variant animate-fade-in">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-bold text-headline-sm text-on-surface">Nueva Categoría</h3>
               <button
+                type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-on-surface-variant hover:bg-surface-container-low p-1 rounded-full"
+                className="text-on-surface-variant hover:bg-surface-container-low p-1 rounded-full transition-colors"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
             <form onSubmit={handleCreateCategory} className="flex flex-col gap-4">
+              {/* Vista previa del icono en tiempo real */}
+              <div className="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl border border-outline-variant/30">
+                <div className="w-12 h-12 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shadow-inner">
+                  <span className="material-symbols-outlined text-[28px]">{newCatIcon || 'payments'}</span>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Vista Previa</span>
+                  <span className="text-body-md font-semibold text-on-surface truncate">
+                    {newCatName || 'Nueva Categoría'}
+                  </span>
+                </div>
+              </div>
+
               <div className="flex flex-col gap-1">
-                <label className="text-label-sm font-label-sm text-on-surface-variant">Nombre</label>
+                <label className="text-label-sm font-label-sm text-on-surface-variant">Nombre de la Categoría</label>
                 <input
                   type="text"
                   required
-                  placeholder="Ej: Gimnasio, Alquiler..."
+                  placeholder="Ej: Gimnasio, Mascotas..."
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
-                  className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none"
+                  className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none transition-colors"
                 />
               </div>
 
-              {/* Removed Monthly Limit input field */}
-
-              <div className="flex flex-col gap-1">
-                <label className="text-label-sm font-label-sm text-on-surface-variant">Icono</label>
-                <select
-                  value={newCatIcon}
-                  onChange={(e) => setNewCatIcon(e.target.value)}
-                  className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none"
-                >
-                  <option value="fitness_center">Gimnasio (fitness_center)</option>
-                  <option value="shopping_bag">Compras (shopping_bag)</option>
-                  <option value="home">Hogar (home)</option>
-                  <option value="school">Educación (school)</option>
-                  <option value="medical_services">Salud (medical_services)</option>
-                  <option value="directions_car">Transporte (directions_car)</option>
-                  <option value="local_dining">Comida (local_dining)</option>
-                  <option value="airplane_ticket">Viajes (airplane_ticket)</option>
-                </select>
+              <div className="flex flex-col gap-2">
+                <label className="text-label-sm font-label-sm text-on-surface-variant">Selecciona un Icono</label>
+                <div className="grid grid-cols-4 gap-2 max-h-[170px] overflow-y-auto p-1.5">
+                  {PRESET_ICONS.map((icon) => (
+                    <button
+                      key={icon.name}
+                      type="button"
+                      onClick={() => setNewCatIcon(icon.name)}
+                      className={`p-2 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all ${
+                        newCatIcon === icon.name
+                          ? 'border-primary bg-primary/10 text-primary font-medium shadow-sm scale-[1.03]'
+                          : 'border-outline-variant/40 bg-surface hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[20px]">{icon.name}</span>
+                      <span className="text-[10px] truncate max-w-full font-medium">{icon.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <button
                 type="submit"
-                className="mt-2 w-full bg-primary text-on-primary py-3 rounded-lg text-label-md font-bold hover:bg-on-primary-fixed-variant transition-colors"
+                className="mt-2 w-full bg-primary text-on-primary py-3.5 rounded-lg text-label-md font-bold hover:bg-on-primary-fixed-variant transition-colors shadow-sm active:scale-[0.99] transition-transform"
               >
                 Crear Categoría
               </button>

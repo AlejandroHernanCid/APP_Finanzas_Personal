@@ -3,6 +3,7 @@ import Navbar from './components/layout/Navbar';
 import DashboardView from './components/dashboard/DashboardView';
 import ReportsView from './components/reports/ReportsView';
 import SettingsView from './components/settings/SettingsView';
+import { supabase } from './lib/supabaseClient';
 
 const INITIAL_BALANCE = 580487.00;
 const INITIAL_INCOME = 8450.00;
@@ -42,35 +43,93 @@ export default function App() {
     }
   }, [isDarkMode]);
 
+  // Load data from Supabase on mount
+  useEffect(() => {
+    async function loadData() {
+      try {
+        // 1. Fetch balance from globals table
+        const { data: globalData, error: globalErr } = await supabase
+          .from('globals')
+          .select('balance')
+          .eq('id', 1)
+          .maybeSingle();
+
+        if (globalErr) throw globalErr;
+        if (globalData) {
+          setBalance(Number(globalData.balance));
+        }
+
+        // 2. Fetch categories
+        const { data: catData, error: catErr } = await supabase
+          .from('categories')
+          .select('*')
+          .order('id', { ascending: true });
+
+        if (catErr) throw catErr;
+        if (catData && catData.length > 0) {
+          const totalExpenses = catData.reduce((sum, c) => sum + Number(c.amount), 0);
+          setExpenses(totalExpenses);
+
+          const formattedCats = catData.map(c => ({
+            id: c.id,
+            name: c.name,
+            amount: Number(c.amount),
+            icon: c.icon,
+            percentage: totalExpenses > 0 ? Math.round((Number(c.amount) / totalExpenses) * 100) : 0
+          }));
+          setCategories(formattedCats);
+        }
+
+        // 3. Fetch incomes
+        const { data: incData, error: incErr } = await supabase
+          .from('incomes')
+          .select('*')
+          .order('id', { ascending: true });
+
+        if (incErr) throw incErr;
+        if (incData && incData.length > 0) {
+          const totalIncomeAmt = incData.reduce((sum, inc) => sum + Number(inc.amount), 0);
+          setIncome(totalIncomeAmt);
+
+          const formattedIncs = incData.map(inc => ({
+            id: inc.id,
+            name: inc.name,
+            description: inc.description,
+            amount: Number(inc.amount),
+            icon: inc.icon
+          }));
+          setIncomes(formattedIncs);
+        }
+      } catch (error) {
+        console.warn('Could not sync with Supabase tables. Using local simulated data as fallback.', error);
+      }
+    }
+    loadData();
+  }, []);
+
   // Handle transaction insertion
-  const handleAddTransaction = ({ type = 'expense', amount, category }) => {
+  const handleAddTransaction = async ({ type = 'expense', amount, category }) => {
     if (type === 'expense') {
-      let matchedCategoryName = '';
+      let matchedCategoryName = category;
       
-      // Map form category option to existing category name
-      switch (category) {
-        case 'groceries':
-          matchedCategoryName = 'Alimentación';
-          break;
-        case 'utilities':
-          matchedCategoryName = 'Servicios';
-          break;
-        case 'entertainment':
-        case 'dining':
-          matchedCategoryName = 'Salir / Restaurantes';
-          break;
-        case 'transport':
-          matchedCategoryName = 'Gasolina';
-          break;
-        default:
-          matchedCategoryName = 'Otros';
+      // Fallback/mapping for any legacy option keys
+      if (category === 'groceries') {
+        matchedCategoryName = 'Alimentación';
+      } else if (category === 'utilities') {
+        matchedCategoryName = 'Servicios';
+      } else if (category === 'entertainment' || category === 'dining') {
+        matchedCategoryName = 'Salir / Restaurantes';
+      } else if (category === 'transport') {
+        matchedCategoryName = 'Gasolina';
+      } else if (!category) {
+        matchedCategoryName = 'Otros';
       }
 
-      // Update balance and expenses
-      setBalance(prev => prev - amount);
+      // Update local states
+      const newBalance = balance - amount;
+      setBalance(newBalance);
       setExpenses(prev => prev + amount);
 
-      // Update categories
       setCategories(prevCategories => {
         let categoryExists = prevCategories.some(c => c.name === matchedCategoryName);
         let updated = [];
@@ -78,11 +137,7 @@ export default function App() {
         if (categoryExists) {
           updated = prevCategories.map(c => {
             if (c.name === matchedCategoryName) {
-              const newAmt = c.amount + amount;
-              return {
-                ...c,
-                amount: newAmt
-              };
+              return { ...c, amount: c.amount + amount };
             }
             return c;
           });
@@ -106,19 +161,54 @@ export default function App() {
           ];
         }
 
-        // Recalculate percentages relative to new expenses total
         const totalAmt = updated.reduce((sum, c) => sum + c.amount, 0);
         return updated.map(c => ({
           ...c,
           percentage: totalAmt > 0 ? Math.round((c.amount / totalAmt) * 100) : 0
         }));
       });
+
+      // Sync to Supabase
+      try {
+        await supabase
+          .from('globals')
+          .update({ balance: newBalance })
+          .eq('id', 1);
+
+        const { data: catData } = await supabase
+          .from('categories')
+          .select('*')
+          .eq('name', matchedCategoryName)
+          .maybeSingle();
+
+        if (catData) {
+          await supabase
+            .from('categories')
+            .update({ amount: Number(catData.amount) + amount })
+            .eq('id', catData.id);
+        } else {
+          const defaultIcons = {
+            'Alimentación': 'local_mall',
+            'Servicios': 'home',
+            'Otros': 'payments'
+          };
+          await supabase
+            .from('categories')
+            .insert({
+              name: matchedCategoryName,
+              amount: amount,
+              icon: defaultIcons[matchedCategoryName] || 'payments'
+            });
+        }
+      } catch (err) {
+        console.error('Error syncing transaction with Supabase:', err);
+      }
     } else {
       // Type is 'income'
-      setBalance(prev => prev + amount);
+      const newBalance = balance + amount;
+      setBalance(newBalance);
       setIncome(prev => prev + amount);
 
-      // Map category choice to income list item name
       let targetIncomeName = '';
       let targetDescription = 'Ingresos Extra';
       let icon = 'payments';
@@ -146,10 +236,7 @@ export default function App() {
         if (incomeExists) {
           return prevIncomes.map(inc => {
             if (inc.name === targetIncomeName) {
-              return {
-                ...inc,
-                amount: inc.amount + amount
-              };
+              return { ...inc, amount: inc.amount + amount };
             }
             return inc;
           });
@@ -166,24 +253,78 @@ export default function App() {
           ];
         }
       });
+
+      // Sync to Supabase
+      try {
+        await supabase
+          .from('globals')
+          .update({ balance: newBalance })
+          .eq('id', 1);
+
+        const { data: incData } = await supabase
+          .from('incomes')
+          .select('*')
+          .eq('name', targetIncomeName)
+          .maybeSingle();
+
+        if (incData) {
+          await supabase
+            .from('incomes')
+            .update({ amount: Number(incData.amount) + amount })
+            .eq('id', incData.id);
+        } else {
+          await supabase
+            .from('incomes')
+            .insert({
+              name: targetIncomeName,
+              description: targetDescription,
+              amount: amount,
+              icon: icon
+            });
+        }
+      } catch (err) {
+        console.error('Error syncing income with Supabase:', err);
+      }
     }
   };
 
-  const handleUpdateBalance = (newBalance) => {
+  const handleUpdateBalance = async (newBalance) => {
     setBalance(newBalance);
+    try {
+      await supabase
+        .from('globals')
+        .update({ balance: newBalance })
+        .eq('id', 1);
+    } catch (err) {
+      console.error('Error updating balance in Supabase:', err);
+    }
   };
 
-  const handleUpdateIncome = (updatedIncome) => {
+  const handleUpdateIncome = async (updatedIncome) => {
     setIncomes(prev => {
       const updated = prev.map(inc => inc.id === updatedIncome.id ? updatedIncome : inc);
       const totalIncome = updated.reduce((sum, inc) => sum + inc.amount, 0);
       setIncome(totalIncome);
       return updated;
     });
+
+    try {
+      await supabase
+        .from('incomes')
+        .update({
+          name: updatedIncome.name,
+          description: updatedIncome.description,
+          amount: updatedIncome.amount,
+          icon: updatedIncome.icon
+        })
+        .eq('id', updatedIncome.id);
+    } catch (err) {
+      console.error('Error updating income in Supabase:', err);
+    }
   };
 
   // Handle adding new custom category
-  const handleAddCategory = ({ name, icon }) => {
+  const handleAddCategory = async ({ name, icon }) => {
     setCategories(prev => {
       const updated = [
         ...prev,
@@ -197,7 +338,20 @@ export default function App() {
       ];
       return updated;
     });
+
+    try {
+      await supabase
+        .from('categories')
+        .insert({
+          name,
+          amount: 0,
+          icon
+        });
+    } catch (err) {
+      console.error('Error adding category to Supabase:', err);
+    }
   };
+
 
   // Reset simulated data
   const handleResetData = () => {
