@@ -90,19 +90,23 @@ export default function IncomeList({ incomes, onUpdateIncome, onDeleteIncome, on
         {incomes && incomes.map((inc) => (
           <div
             key={inc.id}
-            className="flex justify-between items-center p-4 bg-surface rounded-lg border border-surface-container-high hover:bg-surface-container-low transition-colors cursor-pointer group"
+            className="flex justify-between items-center p-4 bg-surface rounded-lg border border-surface-container-high hover:bg-surface-container-low transition-colors cursor-pointer group w-full gap-3"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex-shrink-0 flex items-center justify-center">
                 <span className="material-symbols-outlined">{inc.icon || 'work'}</span>
               </div>
-              <div>
-                <h3 className="text-label-md font-label-md text-on-surface">{inc.name}</h3>
-                <p className="text-label-sm font-label-sm text-on-surface-variant">{inc.description}</p>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-label-md font-bold text-on-surface break-words leading-tight">{inc.name}</h3>
+                {inc.description && (
+                  <p className="text-label-sm font-bold text-on-surface-variant break-words leading-snug mt-0.5">
+                    {inc.description}
+                  </p>
+                )}
               </div>
             </div>
-            <div className="flex items-center gap-1">
-              <span className="text-body-md font-body-md text-primary font-medium mr-2">
+            <div className="flex items-center gap-1 flex-shrink-0">
+              <span className="text-body-md font-body-md text-primary font-bold mr-2 whitespace-nowrap">
                 +{formatCurrency(inc.amount)}
               </span>
               <button

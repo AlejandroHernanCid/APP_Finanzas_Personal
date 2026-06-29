@@ -37,6 +37,7 @@ export default function ExpenseCategories({
   const [editCatAmount, setEditCatAmount] = useState('');
 
   const [selectedBreakdownCategory, setSelectedBreakdownCategory] = useState(null);
+  const [deleteTxConfirm, setDeleteTxConfirm] = useState(null);
 
   const items = categories || [];
 
@@ -47,7 +48,8 @@ export default function ExpenseCategories({
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      hour12: false
     }).format(date);
   };
 
@@ -400,17 +402,9 @@ export default function ExpenseCategories({
                         </span>
                         {onDeleteTransactionItem && (
                           <button
-                            onClick={async (e) => {
+                            onClick={(e) => {
                               e.stopPropagation();
-                              await onDeleteTransactionItem(tx.id);
-                              
-                              setSelectedBreakdownCategory(prev => {
-                                if (!prev) return null;
-                                return {
-                                  ...prev,
-                                  amount: Math.max(0, prev.amount - tx.amount)
-                                };
-                              });
+                              setDeleteTxConfirm(tx);
                             }}
                             className="text-outline-variant hover:text-error hover:bg-error-container/20 p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
                             title="Eliminar gasto"
@@ -436,6 +430,49 @@ export default function ExpenseCategories({
                   No hay gastos registrados en esta categoría.
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pop up de Confirmación de Borrado de Transacción */}
+      {deleteTxConfirm && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-surface-container-high dark:border-outline-variant/10 animate-fade-in">
+            <div className="flex items-center gap-3 text-error mb-4">
+              <span className="material-symbols-outlined text-[32px]">delete_forever</span>
+              <h3 className="font-bold text-headline-sm text-on-surface">Confirmar Eliminación</h3>
+            </div>
+            <p className="text-body-md text-on-surface-variant mb-6">
+              ¿Estás seguro de que deseas eliminar este gasto de <strong>"{formatCurrency(deleteTxConfirm.amount)}"</strong>? Esta acción actualizará tu saldo bancario y el total de la categoría.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setDeleteTxConfirm(null)}
+                className="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-label-md font-bold text-on-surface transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={async () => {
+                  const tx = deleteTxConfirm;
+                  setDeleteTxConfirm(null);
+                  if (onDeleteTransactionItem) {
+                    await onDeleteTransactionItem(tx.id);
+                    
+                    setSelectedBreakdownCategory(prev => {
+                      if (!prev) return null;
+                      return {
+                        ...prev,
+                        amount: Math.max(0, prev.amount - tx.amount)
+                      };
+                    });
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-error hover:bg-error/90 text-white text-label-md font-bold transition-colors cursor-pointer shadow-sm shadow-error/15"
+              >
+                Sí, eliminar
+              </button>
             </div>
           </div>
         </div>
