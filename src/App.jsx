@@ -568,21 +568,46 @@ export default function App() {
     }
   };
 
-  const handleDeleteTransactionItem = async (txId) => {
+  const handleDeleteTransactionItem = async (txId, categoryName = null, amount = null) => {
     if (!session?.user?.id) return;
     try {
-      const { data: tx, error: fetchErr } = await supabase
-        .from('transactions')
-        .select('*')
-        .eq('id', txId)
-        .single();
-      if (fetchErr || !tx) return;
+      if (txId === 'historical' && categoryName && amount) {
+        // Refund the balance: balance + amount
+        const newBalance = balance + Number(amount);
+        await supabase
+          .from('globals')
+          .update({ balance: newBalance })
+          .eq('user_id', effectiveUserId);
 
-      const { error: delErr } = await supabase
-        .from('transactions')
-        .delete()
-        .eq('id', txId);
-      if (delErr) throw delErr;
+        // Fetch category
+        const { data: cat } = await supabase
+          .from('categories')
+          .select('*')
+          .eq('user_id', effectiveUserId)
+          .eq('name', categoryName)
+          .eq('month', activeMonth)
+          .maybeSingle();
+
+        if (cat) {
+          const newAmount = Math.max(0, Number(cat.amount) - Number(amount));
+          await supabase
+            .from('categories')
+            .update({ amount: newAmount })
+            .eq('id', cat.id);
+        }
+      } else {
+        const { data: tx, error: fetchErr } = await supabase
+          .from('transactions')
+          .select('*')
+          .eq('id', txId)
+          .single();
+        if (fetchErr || !tx) return;
+
+        const { error: delErr } = await supabase
+          .from('transactions')
+          .delete()
+          .eq('id', txId);
+        if (delErr) throw delErr;
 
       if (tx.type === 'expense') {
         const newBalance = balance + Number(tx.amount);

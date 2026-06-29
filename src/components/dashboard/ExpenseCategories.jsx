@@ -429,9 +429,29 @@ export default function ExpenseCategories({
                           <span className="text-xs font-bold text-on-surface-variant">Gasto acumulado anterior</span>
                           <span className="text-[10px] text-outline">Transacciones iniciales</span>
                         </div>
-                        <span className="text-label-md font-bold text-error">
-                          -{formatCurrency(difference)}
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-label-md font-bold text-error">
+                            -{formatCurrency(difference)}
+                          </span>
+                          {onDeleteTransactionItem && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteTxConfirm({
+                                  id: 'historical',
+                                  amount: difference,
+                                  category_name: selectedBreakdownCategory.name,
+                                  description: 'Gasto acumulado anterior',
+                                  type: 'expense'
+                                });
+                              }}
+                              className="text-outline-variant hover:text-error hover:bg-error-container/20 p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+                              title="Eliminar gasto acumulado"
+                            >
+                              <span className="material-symbols-outlined text-[18px]">delete</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
                     )}
 
@@ -471,7 +491,11 @@ export default function ExpenseCategories({
                   const tx = deleteTxConfirm;
                   setDeleteTxConfirm(null);
                   if (onDeleteTransactionItem) {
-                    await onDeleteTransactionItem(tx.id);
+                    if (tx.id === 'historical') {
+                      await onDeleteTransactionItem('historical', tx.category_name, tx.amount);
+                    } else {
+                      await onDeleteTransactionItem(tx.id);
+                    }
                     
                     setSelectedBreakdownCategory(prev => {
                       if (!prev) return null;
