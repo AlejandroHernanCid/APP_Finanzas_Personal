@@ -125,6 +125,50 @@ export default function App() {
 
       if (incErr) throw incErr;
 
+      // If no incomes for this month, seed from the most recent month that has data
+      if ((!incData || incData.length === 0)) {
+        const { data: prevIncs } = await supabase
+          .from('incomes')
+          .select('name, description, icon, month')
+          .eq('user_id', effectiveId)
+          .neq('month', month)
+          .order('id', { ascending: false });
+
+        if (prevIncs && prevIncs.length > 0) {
+          // Get the most recent month from the results
+          const latestMonth = prevIncs[0].month;
+          const templateIncs = prevIncs.filter(i => i.month === latestMonth);
+          // Deduplicate by name
+          const seenNames = new Set();
+          const uniqueTemplates = templateIncs.filter(i => {
+            if (seenNames.has(i.name)) return false;
+            seenNames.add(i.name);
+            return true;
+          });
+
+          if (uniqueTemplates.length > 0) {
+            const toInsert = uniqueTemplates.map(t => ({
+              user_id: effectiveId,
+              name: t.name,
+              description: t.description || '',
+              amount: 0,
+              icon: t.icon || 'payments',
+              month: month
+            }));
+            await supabase.from('incomes').insert(toInsert);
+
+            // Re-fetch after seeding
+            const { data: refreshedIncs } = await supabase
+              .from('incomes')
+              .select('*')
+              .eq('user_id', effectiveId)
+              .eq('month', month)
+              .order('id', { ascending: true });
+            incData = refreshedIncs || [];
+          }
+        }
+      }
+
       const totalIncomeAmt = (incData || []).reduce((sum, inc) => sum + Number(inc.amount), 0);
       setIncome(totalIncomeAmt);
 
@@ -146,6 +190,47 @@ export default function App() {
         .order('id', { ascending: true });
 
       if (catErr) throw catErr;
+
+      // If no categories for this month, seed from the most recent month that has data
+      if ((!catData || catData.length === 0)) {
+        const { data: prevCats } = await supabase
+          .from('categories')
+          .select('name, icon, month')
+          .eq('user_id', effectiveId)
+          .neq('month', month)
+          .order('id', { ascending: false });
+
+        if (prevCats && prevCats.length > 0) {
+          const latestMonth = prevCats[0].month;
+          const templateCats = prevCats.filter(c => c.month === latestMonth);
+          const seenNames = new Set();
+          const uniqueTemplates = templateCats.filter(c => {
+            if (seenNames.has(c.name)) return false;
+            seenNames.add(c.name);
+            return true;
+          });
+
+          if (uniqueTemplates.length > 0) {
+            const toInsert = uniqueTemplates.map(t => ({
+              user_id: effectiveId,
+              name: t.name,
+              amount: 0,
+              icon: t.icon || 'payments',
+              month: month
+            }));
+            await supabase.from('categories').insert(toInsert);
+
+            // Re-fetch after seeding
+            const { data: refreshedCats } = await supabase
+              .from('categories')
+              .select('*')
+              .eq('user_id', effectiveId)
+              .eq('month', month)
+              .order('id', { ascending: true });
+            catData = refreshedCats || [];
+          }
+        }
+      }
 
       const totalExpenses = (catData || []).reduce((sum, c) => sum + Number(c.amount), 0);
       setExpenses(totalExpenses);

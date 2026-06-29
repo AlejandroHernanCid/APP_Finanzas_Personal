@@ -36,8 +36,8 @@ export default function SettingsView({
   };
 
   // Check if sharing is active
-  const activeShare = 
-    shares.sent.find(s => s.status === 'accepted') || 
+  const activeShare =
+    shares.sent.find(s => s.status === 'accepted') ||
     shares.received.find(s => s.status === 'accepted');
 
   const pendingSent = shares.sent.filter(s => s.status === 'pending');
@@ -89,7 +89,7 @@ export default function SettingsView({
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high">
           <h2 className="text-headline-sm font-headline-sm text-on-surface mb-4 flex items-center gap-2">
             <span className="material-symbols-outlined text-primary">favorite</span>
-            Compartir Cuenta (Parejas)
+            Compartir Cuenta
           </h2>
           <p className="text-xs text-on-surface-variant mb-4">
             Comparte tus gastos e ingresos en tiempo real. Al aceptar una invitación, ambas cuentas verán y editarán los mismos datos.
@@ -103,7 +103,7 @@ export default function SettingsView({
                   <div>
                     <h3 className="text-label-md font-bold text-on-surface">Cuenta compartida activa</h3>
                     <p className="text-xs text-on-surface-variant">
-                      {activeShare.owner_id === user.id 
+                      {activeShare.owner_id === user.id
                         ? `Compartiendo con: ${activeShare.partner_email}`
                         : `Conectado a la cuenta de: ${activeShare.partner_email === user.email ? 'Dueño' : activeShare.partner_email}`}
                     </p>
@@ -121,7 +121,7 @@ export default function SettingsView({
             <div className="flex flex-col gap-4">
               {/* Formulario de invitación */}
               <form onSubmit={handleInviteSubmit} className="flex flex-col gap-2">
-                <label className="text-label-sm font-label-sm text-on-surface-variant">Invitar a tu pareja (Correo)</label>
+                <label className="text-label-sm font-label-sm text-on-surface-variant">Invitar a tu pareja</label>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <input
                     type="email"
