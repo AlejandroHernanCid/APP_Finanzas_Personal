@@ -10,18 +10,6 @@ const INITIAL_BALANCE = 0.00;
 const INITIAL_INCOME = 0.00;
 const INITIAL_EXPENSES = 0.00;
 
-const INITIAL_CATEGORIES = [
-  { name: 'Vacas Navidad', amount: 0.00, icon: 'flight_takeoff' },
-  { name: 'Salir / Restaurantes', amount: 0.00, icon: 'restaurant' },
-  { name: 'Gasolina', amount: 0.00, icon: 'local_gas_station' },
-  { name: 'DAZN', amount: 0.00, icon: 'live_tv' }
-];
-
-const INITIAL_INCOMES = [
-  { name: 'Sueldo Alex', description: 'Salario Mensual', amount: 0.00, icon: 'work' },
-  { name: 'Sueldo Aroa', description: 'Salario Mensual', amount: 0.00, icon: 'work' }
-];
-
 const getCurrentMonthString = () => {
   const d = new Date();
   const yyyy = d.getFullYear();
@@ -107,31 +95,10 @@ export default function App() {
 
       if (catErr) throw catErr;
 
-      // If no categories exist for this month, initialize them with 0 amount
-      if (!catData || catData.length === 0) {
-        const initialCats = INITIAL_CATEGORIES.map(c => ({
-          user_id: userId,
-          name: c.name,
-          amount: 0.00,
-          icon: c.icon,
-          month: month
-        }));
-        const { data: insertedCats, error: insertErr } = await supabase
-          .from('categories')
-          .insert(initialCats)
-          .select();
-        
-        if (!insertErr && insertedCats) {
-          catData = insertedCats;
-        } else {
-          catData = initialCats;
-        }
-      }
-
-      const totalExpenses = catData.reduce((sum, c) => sum + Number(c.amount), 0);
+      const totalExpenses = (catData || []).reduce((sum, c) => sum + Number(c.amount), 0);
       setExpenses(totalExpenses);
 
-      const formattedCats = catData.map(c => ({
+      const formattedCats = (catData || []).map(c => ({
         id: c.id,
         name: c.name,
         amount: Number(c.amount),
@@ -150,32 +117,10 @@ export default function App() {
 
       if (incErr) throw incErr;
 
-      // If no incomes exist for this month, initialize them with 0 amount
-      if (!incData || incData.length === 0) {
-        const initialIncomes = INITIAL_INCOMES.map(inc => ({
-          user_id: userId,
-          name: inc.name,
-          description: inc.description,
-          amount: 0.00,
-          icon: inc.icon,
-          month: month
-        }));
-        const { data: insertedIncs, error: insertErr } = await supabase
-          .from('incomes')
-          .insert(initialIncomes)
-          .select();
-        
-        if (!insertErr && insertedIncs) {
-          incData = insertedIncs;
-        } else {
-          incData = initialIncomes;
-        }
-      }
-
-      const totalIncomeAmt = incData.reduce((sum, inc) => sum + Number(inc.amount), 0);
+      const totalIncomeAmt = (incData || []).reduce((sum, inc) => sum + Number(inc.amount), 0);
       setIncome(totalIncomeAmt);
 
-      const formattedIncs = incData.map(inc => ({
+      const formattedIncs = (incData || []).map(inc => ({
         id: inc.id,
         name: inc.name,
         description: inc.description,
@@ -609,7 +554,7 @@ export default function App() {
     }
   };
 
-  // Reset simulated data in Supabase for user
+  // Reset data in Supabase for user
   const handleResetData = async () => {
     if (!session?.user?.id) return;
     const userId = session.user.id;
@@ -618,30 +563,11 @@ export default function App() {
       // 1. Reset balance
       await supabase.from('globals').update({ balance: 0.00 }).eq('user_id', userId);
       
-      // 2. Delete existing categories for active month and insert initial ones
+      // 2. Delete existing categories for active month
       await supabase.from('categories').delete().eq('user_id', userId).eq('month', activeMonth);
-      await supabase.from('categories').insert(
-        INITIAL_CATEGORIES.map(c => ({
-          user_id: userId,
-          name: c.name,
-          amount: 0.00,
-          icon: c.icon,
-          month: activeMonth
-        }))
-      );
 
-      // 3. Delete existing incomes for active month and insert initial ones
+      // 3. Delete existing incomes for active month
       await supabase.from('incomes').delete().eq('user_id', userId).eq('month', activeMonth);
-      await supabase.from('incomes').insert(
-        INITIAL_INCOMES.map(inc => ({
-          user_id: userId,
-          name: inc.name,
-          description: inc.description,
-          amount: 0.00,
-          icon: inc.icon,
-          month: activeMonth
-        }))
-      );
 
       // Reload local state
       await loadUserData(userId, activeMonth);
