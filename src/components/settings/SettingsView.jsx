@@ -122,18 +122,18 @@ export default function SettingsView({
               {/* Formulario de invitación */}
               <form onSubmit={handleInviteSubmit} className="flex flex-col gap-2">
                 <label className="text-label-sm font-label-sm text-on-surface-variant">Invitar a tu pareja (Correo)</label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <input
                     type="email"
                     required
                     placeholder="pareja@ejemplo.com"
                     value={partnerEmail}
                     onChange={(e) => setPartnerEmail(e.target.value)}
-                    className="flex-1 bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none transition-colors"
+                    className="flex-1 bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none transition-colors w-full"
                   />
                   <button
                     type="submit"
-                    className="bg-primary text-on-primary hover:bg-on-primary-fixed-variant px-4 py-2 rounded-lg text-label-sm font-bold transition-all cursor-pointer"
+                    className="bg-primary text-on-primary hover:bg-on-primary-fixed-variant px-5 py-2.5 rounded-lg text-label-sm font-bold transition-all cursor-pointer whitespace-nowrap"
                   >
                     Enviar Invitación
                   </button>
