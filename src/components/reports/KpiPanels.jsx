@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function KpiPanels({ savingsRate = 40, savingsRateChange = 5 }) {
+export default function KpiPanels({ savingsRate = 40 }) {
   // 40% of circumference 251.2 is 100.48. We will calculate the stroke-dasharray based on the savingsRate prop!
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
@@ -13,7 +13,7 @@ export default function KpiPanels({ savingsRate = 40, savingsRateChange = 5 }) {
         <h3 className="font-label-sm text-label-sm text-outline mb-4 h-8 flex items-center uppercase tracking-wider">
           TASA DE AHORRO MEDIA
         </h3>
-        <div className="relative w-28 h-28 mb-4">
+        <div className="relative w-28 h-28 mb-2">
           <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
             <circle cx="50" cy="50" fill="none" r={radius} stroke="#f2f3ff" strokeWidth="10"></circle>
             <circle
@@ -34,9 +34,6 @@ export default function KpiPanels({ savingsRate = 40, savingsRateChange = 5 }) {
             </span>
           </div>
         </div>
-        <span className="font-label-sm text-label-sm text-primary bg-primary-fixed px-3 py-1.5 rounded-full font-semibold">
-          +{savingsRateChange}% vs mes ant.
-        </span>
       </section>
     </div>
   );

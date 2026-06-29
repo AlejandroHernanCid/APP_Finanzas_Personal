@@ -54,8 +54,7 @@ export default function ExpensesDonutChart({ categories = [] }) {
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('es-ES', {
       style: 'currency',
-      currency: 'EUR',
-      maximumFractionDigits: 0
+      currency: 'EUR'
     }).format(val);
   };
 

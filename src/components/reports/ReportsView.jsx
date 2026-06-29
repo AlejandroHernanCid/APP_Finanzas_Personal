@@ -6,8 +6,7 @@ import IncomeSourcesSummary from './IncomeSourcesSummary';
 export default function ReportsView({
   incomeSources,
   categories = [],
-  savingsRate,
-  savingsRateChange
+  savingsRate
 }) {
   return (
     <div className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pb-24">
@@ -25,7 +24,6 @@ export default function ReportsView({
         {/* Paneles de KPIs (Tasa de ahorro) */}
         <KpiPanels
           savingsRate={savingsRate}
-          savingsRateChange={savingsRateChange}
         />
 
         {/* Tabla de Principales Fuentes de Ingreso */}

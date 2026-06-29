@@ -615,10 +615,7 @@ export default function App() {
   // Savings Rate = (Savings / Income) * 100
   const savingsRate = income > 0 ? Math.max(0, Math.round((savings / income) * 100)) : 0;
   
-  // Simulated goal values
-  const goalTarget = 1000;
-  const goalProgress = Math.min(100, Math.max(0, Math.round((savings / goalTarget) * 100)));
-  const goalAmount = Math.max(0, Math.round(savings));
+
 
   return (
     <div className="min-h-screen bg-background text-on-background pb-[100px] md:pb-0 font-body-md transition-colors duration-250">
@@ -650,15 +647,9 @@ export default function App() {
 
         {activeTab === 'reports' && (
           <ReportsView
-            balance={balance}
             incomeSources={incomes}
             categories={categories}
-            monthlyStats={monthlyStats}
             savingsRate={savingsRate}
-            savingsRateChange={5} // Fixed comparison from mockup
-            goalProgress={goalProgress}
-            goalAmount={goalAmount}
-            goalTarget={goalTarget}
           />
         )}
 
