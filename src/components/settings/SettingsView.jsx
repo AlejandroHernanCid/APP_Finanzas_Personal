@@ -6,6 +6,7 @@ export default function SettingsView({
   onToggleDarkMode,
   user,
   onSignOut,
+  onDeleteAccount,
   shares = { sent: [], received: [] },
   onInvitePartner,
   onAcceptShare,
@@ -14,6 +15,7 @@ export default function SettingsView({
   const [partnerEmail, setPartnerEmail] = useState('');
   const [inviteError, setInviteError] = useState('');
   const [inviteSuccess, setInviteSuccess] = useState(false);
+  const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
 
   const handleInviteSubmit = async (e) => {
     e.preventDefault();
@@ -233,8 +235,63 @@ export default function SettingsView({
           <p className="text-xs text-outline font-medium">True Balance v1.1.0 (Supabase Auth & Database)</p>
           <p className="text-[10px] text-outline-variant mt-1">Conectado a la base de datos en tiempo real de Supabase</p>
         </section>
+
+        {/* Zona de peligro - Borrar cuenta */}
+        <section className="bg-surface ambient-shadow rounded-xl p-5 border border-error/30">
+          <h2 className="text-headline-sm font-headline-sm text-error mb-2 flex items-center gap-2">
+            <span className="material-symbols-outlined text-error">warning</span>
+            Zona de Peligro
+          </h2>
+          <p className="text-xs text-on-surface-variant mb-4">
+            Al eliminar tu cuenta, todos tus datos se borrarán permanentemente y no podrán recuperarse.
+          </p>
+          <button
+            onClick={() => setShowDeleteAccountConfirm(true)}
+            className="w-full bg-error/10 text-error hover:bg-error hover:text-white border border-error/30 px-4 py-2.5 rounded-lg text-label-sm font-bold transition-all duration-200 cursor-pointer active:scale-[0.98]"
+          >
+            Eliminar Cuenta Permanentemente
+          </button>
+        </section>
       </div>
+
+      {/* Popup de confirmación de borrado de cuenta */}
+      {showDeleteAccountConfirm && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-error/20">
+            <div className="flex items-center gap-3 text-error mb-4">
+              <span className="material-symbols-outlined text-[32px]">delete_forever</span>
+              <h3 className="font-bold text-headline-sm text-on-surface">Eliminar Cuenta</h3>
+            </div>
+            <p className="text-body-md text-on-surface-variant mb-2">
+              Esta acción es <strong className="text-error">irreversible</strong>. Se eliminarán permanentemente:
+            </p>
+            <ul className="text-body-sm text-on-surface-variant mb-6 list-disc list-inside space-y-1">
+              <li>Tu saldo bancario</li>
+              <li>Todas tus categorías de gastos</li>
+              <li>Todos tus ingresos</li>
+              <li>Cuentas compartidas</li>
+              <li>Tu cuenta de usuario</li>
+            </ul>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setShowDeleteAccountConfirm(false)}
+                className="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-label-md font-bold text-on-surface transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={() => {
+                  setShowDeleteAccountConfirm(false);
+                  onDeleteAccount();
+                }}
+                className="px-4 py-2 rounded-lg bg-error text-white hover:bg-error/80 text-label-md font-bold transition-colors cursor-pointer"
+              >
+                Sí, Eliminar Todo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

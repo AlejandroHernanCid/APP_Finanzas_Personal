@@ -757,6 +757,18 @@ export default function App() {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    if (!session?.user?.id) return;
+    try {
+      const { error } = await supabase.rpc('delete_user_account');
+      if (error) throw error;
+      await supabase.auth.signOut();
+      setSession(null);
+    } catch (err) {
+      console.error('Error deleting account:', err);
+    }
+  };
+
   const handleSignOut = () => {
     setShowLogoutConfirm(true);
   };
@@ -829,6 +841,7 @@ export default function App() {
             onToggleDarkMode={toggleDarkMode}
             user={session.user}
             onSignOut={handleSignOut}
+            onDeleteAccount={handleDeleteAccount}
             shares={shares}
             onInvitePartner={handleInvitePartner}
             onAcceptShare={handleAcceptShare}
