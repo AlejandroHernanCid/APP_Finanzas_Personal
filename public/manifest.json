@@ -1,0 +1,17 @@
+{
+  "name": "True Balance",
+  "short_name": "True Balance",
+  "description": "Tu Control Financiero Personal",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f9fc",
+  "theme_color": "#1a56db",
+  "icons": [
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

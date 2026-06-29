@@ -101,7 +101,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
       </header>
 
       {/* BottomNavBar (Mobile) */}
-      <nav className="md:hidden fixed bottom-3 left-3 right-3 z-50 flex justify-around items-center px-4 py-4 bg-surface-container-lowest shadow-[0_-4px_20px_rgba(15,23,42,0.08)] rounded-2xl border border-outline-variant/20">
+      <nav className="md:hidden fixed bottom-4 left-8 right-8 z-50 flex justify-around items-center px-6 py-2.5 bg-surface-container-lowest shadow-[0_4px_24px_rgba(15,23,42,0.12)] rounded-full border border-outline-variant/15">
         <button
           onClick={() => setActiveTab('home')}
           className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${activeTab === 'home'
