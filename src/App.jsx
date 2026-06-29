@@ -24,6 +24,8 @@ export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState({ show: false, type: null, item: null });
+  const [initialBalancePrompt, setInitialBalancePrompt] = useState(false);
+  const [initialBalanceInput, setInitialBalanceInput] = useState('');
 
   // Month management state
   const [activeMonth, setActiveMonth] = useState(getCurrentMonthString());
@@ -81,8 +83,8 @@ export default function App() {
       if (globalData) {
         setBalance(Number(globalData.balance));
       } else {
-        await supabase.from('globals').insert({ user_id: userId, balance: 0.00 });
-        setBalance(0.00);
+        // En lugar de inicializar a 0 directamente, mostramos el prompt
+        setInitialBalancePrompt(true);
       }
 
       // 2. Fetch categories for this specific month
@@ -145,6 +147,21 @@ export default function App() {
 
     } catch (error) {
       console.warn('Could not sync user data with Supabase tables.', error);
+    }
+  };
+
+  const handleInitialBalanceSubmit = async (e) => {
+    e.preventDefault();
+    if (!session?.user?.id) return;
+    const parsed = parseFloat(initialBalanceInput) || 0;
+    
+    try {
+      await supabase.from('globals').insert({ user_id: session.user.id, balance: parsed });
+      setBalance(parsed);
+      setInitialBalancePrompt(false);
+      await loadUserData(session.user.id, activeMonth);
+    } catch (err) {
+      console.error('Error saving initial balance:', err);
     }
   };
 
@@ -439,9 +456,12 @@ export default function App() {
     }
   };
 
-  // Handle adding new custom income
   const handleAddIncome = async ({ name, description, amount = 0.00, icon }) => {
     if (!session?.user?.id) return;
+    const newBalance = balance + amount;
+    setBalance(newBalance);
+    setIncome(prev => prev + amount);
+
     setIncomes(prev => [
       ...prev,
       {
@@ -454,6 +474,11 @@ export default function App() {
     ]);
 
     try {
+      await supabase
+        .from('globals')
+        .update({ balance: newBalance })
+        .eq('user_id', session.user.id);
+
       await supabase
         .from('incomes')
         .insert({
@@ -714,6 +739,45 @@ export default function App() {
                 Sí, eliminar
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pop up Inicial para introducir Saldo Bancario */}
+      {initialBalancePrompt && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-8 shadow-2xl border border-primary/20">
+            <div className="flex flex-col items-center text-center mb-6">
+              <div className="w-16 h-16 bg-primary-container text-on-primary-container rounded-full flex items-center justify-center mb-4">
+                <span className="material-symbols-outlined text-[32px]">account_balance_wallet</span>
+              </div>
+              <h2 className="font-bold text-headline-md text-on-surface mb-2">¡Bienvenido a True Balance!</h2>
+              <p className="text-body-md text-on-surface-variant">
+                Para empezar a gestionar tus finanzas correctamente, por favor introduce tu saldo bancario actual.
+              </p>
+            </div>
+            
+            <form onSubmit={handleInitialBalanceSubmit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <label className="text-label-sm font-label-sm text-on-surface-variant">Saldo Bancario Actual (€)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  required
+                  autoFocus
+                  placeholder="Ej: 1500.50"
+                  value={initialBalanceInput}
+                  onChange={(e) => setInitialBalanceInput(e.target.value)}
+                  className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-3 text-headline-sm font-bold text-center text-primary focus:border-primary outline-none transition-colors"
+                />
+              </div>
+              <button
+                type="submit"
+                className="mt-4 w-full bg-primary text-on-primary py-4 rounded-lg text-label-md font-bold hover:bg-on-primary-fixed-variant transition-colors shadow-sm active:scale-[0.99]"
+              >
+                Comenzar
+              </button>
+            </form>
           </div>
         </div>
       )}

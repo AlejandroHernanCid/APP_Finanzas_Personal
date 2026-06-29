@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 export default function BalanceCircle({ balance = 0.00, onUpdateBalance }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(balance.toString());
+  const [showConfirm, setShowConfirm] = useState(false);
 
   useEffect(() => {
     setEditValue(balance.toString());
@@ -14,15 +15,34 @@ export default function BalanceCircle({ balance = 0.00, onUpdateBalance }) {
     currency: 'EUR'
   }).format(balance);
 
-  const handleSave = (e) => {
+  const formatCurrencyEdit = (val) => {
+    return new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'EUR'
+    }).format(val);
+  };
+
+  const handleInitialSave = (e) => {
     e.preventDefault();
     const parsed = parseFloat(editValue);
     if (!isNaN(parsed) && parsed >= 0) {
-      if (onUpdateBalance) {
-        onUpdateBalance(parsed);
-      }
-      setIsEditing(false);
+      setShowConfirm(true);
     }
+  };
+
+  const confirmSave = () => {
+    const parsed = parseFloat(editValue);
+    if (onUpdateBalance) {
+      onUpdateBalance(parsed);
+    }
+    setShowConfirm(false);
+    setIsEditing(false);
+  };
+
+  const cancelSave = () => {
+    setShowConfirm(false);
+    setIsEditing(false);
+    setEditValue(balance.toString());
   };
 
   return (
@@ -30,26 +50,32 @@ export default function BalanceCircle({ balance = 0.00, onUpdateBalance }) {
       <div className="relative w-64 h-64 md:w-80 md:h-80 flex flex-col items-center justify-center rounded-full bg-surface-container-lowest shadow-[0_12px_32px_rgba(15,23,42,0.1)] border border-surface-container border-opacity-50 z-10 hover:scale-[1.01] transition-transform duration-300">
         <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-primary-fixed to-surface-container-lowest opacity-20 pointer-events-none"></div>
         <span className="text-label-md font-label-md text-on-surface-variant uppercase tracking-widest mb-2 z-10">
-          Balance Bancario
+          Saldo Bancario
         </span>
         
-        {isEditing ? (
-          <form onSubmit={handleSave} className="flex items-center gap-1.5 z-20">
+        {isEditing && !showConfirm ? (
+          <form onSubmit={handleInitialSave} className="flex items-center gap-1.5 z-20">
             <input
               type="number"
               step="0.01"
               autoFocus
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
-              onBlur={handleSave}
               className="text-headline-sm md:text-headline-md font-bold text-primary bg-surface-container-low border border-primary/30 rounded-lg px-3 py-1 text-center outline-none focus:ring-1 focus:ring-primary focus:border-primary max-w-[160px] md:max-w-[200px]"
             />
             <button 
               type="submit" 
               className="bg-primary text-on-primary p-1 rounded-full hover:bg-on-primary-fixed-variant transition-colors flex items-center justify-center shadow-sm"
-              onMouseDown={(e) => e.preventDefault()} // prevent blur trigger before submit
+              onMouseDown={(e) => e.preventDefault()}
             >
               <span className="material-symbols-outlined text-[18px]">check</span>
+            </button>
+            <button 
+              type="button" 
+              onClick={cancelSave}
+              className="bg-surface-container-high text-on-surface-variant p-1 rounded-full hover:bg-surface-container transition-colors flex items-center justify-center shadow-sm ml-1"
+            >
+              <span className="material-symbols-outlined text-[18px]">close</span>
             </button>
           </form>
         ) : (
@@ -77,6 +103,34 @@ export default function BalanceCircle({ balance = 0.00, onUpdateBalance }) {
           <span className="text-label-sm font-label-sm">+2.4% este mes</span>
         </div>
       </div>
+
+      {showConfirm && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-surface-container-high">
+            <div className="flex items-center gap-3 text-primary mb-4">
+              <span className="material-symbols-outlined text-[32px]">edit_note</span>
+              <h3 className="font-bold text-headline-sm text-on-surface">Confirmar Edición</h3>
+            </div>
+            <p className="text-body-md text-on-surface-variant mb-6">
+              ¿Estás seguro de que deseas establecer tu Saldo Bancario en <strong className="text-primary">{formatCurrencyEdit(parseFloat(editValue))}</strong>?
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={cancelSave}
+                className="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-label-md font-bold text-on-surface transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmSave}
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-on-primary text-label-md font-bold transition-colors cursor-pointer shadow-sm"
+              >
+                Sí, editar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
