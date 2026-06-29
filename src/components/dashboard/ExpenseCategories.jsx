@@ -29,14 +29,7 @@ export default function ExpenseCategories({ categories, onAddCategory, onUpdateC
   const [editCatIcon, setEditCatIcon] = useState('shopping_bag');
   const [editCatAmount, setEditCatAmount] = useState('');
 
-  const defaultCategories = [
-    { id: 1, name: 'Vacas Navidad', amount: 850.00, percentage: 15, progress: 80, icon: 'flight_takeoff' },
-    { id: 2, name: 'Salir / Restaurantes', amount: 320.00, percentage: 8, progress: 65, icon: 'restaurant' },
-    { id: 3, name: 'Gasolina', amount: 180.50, percentage: 5, progress: 45, icon: 'local_gas_station' },
-    { id: 4, name: 'DAZN', amount: 29.99, percentage: 2, progress: 90, icon: 'live_tv' }
-  ];
-
-  const items = categories || defaultCategories;
+  const items = categories || [];
 
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('es-ES', {

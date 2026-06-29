@@ -1,12 +1,7 @@
 import React from 'react';
 
 export default function IncomeSourcesSummary({ sources }) {
-  const defaultSources = [
-    { id: 1, name: 'Sueldo Alex', amount: 2400.00, icon: 'work' },
-    { id: 2, name: 'Sueldo Aroa', amount: 2100.00, icon: 'work' }
-  ];
-
-  const items = sources || defaultSources;
+  const items = sources || [];
 
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('es-ES', {
