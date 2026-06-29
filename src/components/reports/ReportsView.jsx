@@ -12,11 +12,9 @@ export default function ReportsView({
   return (
     <div className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pb-24">
       {/* Cabecera de Informes */}
-      <header className="pt-stack-md pb-stack-sm sticky top-0 bg-[#F8FAFC]/90 backdrop-blur-md z-40">
-        <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-sm uppercase tracking-tight font-black">
-          INFORMES GENERALES
-        </h1>
-      </header>
+      <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface pt-8 pb-4 mb-4 uppercase tracking-tight font-black">
+        INFORMES GENERALES
+      </h1>
 
       {/* Main content grid */}
       <main className="flex flex-col gap-gutter mt-4">
