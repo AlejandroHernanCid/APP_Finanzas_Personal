@@ -379,57 +379,70 @@ export default function ExpenseCategories({
 
             {/* Lista de gastos individuales */}
             <div className="flex-grow overflow-y-auto pr-1 flex flex-col gap-2 min-h-0 max-h-[40vh] hide-scrollbar">
-              {transactions.filter(tx => tx.type === 'expense' && tx.category_name === selectedBreakdownCategory.name).length > 0 ? (
-                transactions
-                  .filter(tx => tx.type === 'expense' && tx.category_name === selectedBreakdownCategory.name)
-                  .map((tx) => (
-                    <div 
-                      key={tx.id} 
-                      className="flex justify-between items-center p-3 rounded-lg bg-surface border border-outline-variant/20 hover:border-outline-variant/40 transition-colors"
-                    >
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-on-surface">
-                          {tx.description || 'Gasto registrado'}
-                        </span>
-                        <span className="text-[10px] text-outline">
-                          {formatDate(tx.created_at)}
-                        </span>
+              {(() => {
+                const categoryTxs = transactions.filter(
+                  tx => tx.type === 'expense' && tx.category_name === selectedBreakdownCategory.name
+                );
+                const sumOfTxs = categoryTxs.reduce((sum, tx) => sum + Number(tx.amount), 0);
+                const difference = selectedBreakdownCategory.amount - sumOfTxs;
+
+                return (
+                  <>
+                    {categoryTxs.map((tx) => (
+                      <div 
+                        key={tx.id} 
+                        className="flex justify-between items-center p-3 rounded-lg bg-surface border border-outline-variant/20 hover:border-outline-variant/40 transition-colors"
+                      >
+                        <div className="flex flex-col">
+                          <span className="text-xs font-bold text-on-surface">
+                            {tx.description || 'Gasto registrado'}
+                          </span>
+                          <span className="text-[10px] text-outline">
+                            {formatDate(tx.created_at)}
+                          </span>
+                        </div>
+                        
+                        <div className="flex items-center gap-3">
+                          <span className="text-label-md font-bold text-error">
+                            -{formatCurrency(tx.amount)}
+                          </span>
+                          {onDeleteTransactionItem && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteTxConfirm(tx);
+                              }}
+                              className="text-outline-variant hover:text-error hover:bg-error-container/20 p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+                              title="Eliminar gasto"
+                            >
+                              <span className="material-symbols-outlined text-[18px]">delete</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      
-                      <div className="flex items-center gap-3">
+                    ))}
+
+                    {/* Mostrar diferencia de gastos iniciales si existe */}
+                    {difference > 0.009 && (
+                      <div className="flex justify-between items-center p-3 rounded-lg bg-surface/50 border border-outline-variant/10 italic">
+                        <div className="flex flex-col">
+                          <span className="text-xs font-bold text-on-surface-variant">Gasto acumulado anterior</span>
+                          <span className="text-[10px] text-outline">Transacciones iniciales</span>
+                        </div>
                         <span className="text-label-md font-bold text-error">
-                          -{formatCurrency(tx.amount)}
+                          -{formatCurrency(difference)}
                         </span>
-                        {onDeleteTransactionItem && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setDeleteTxConfirm(tx);
-                            }}
-                            className="text-outline-variant hover:text-error hover:bg-error-container/20 p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
-                            title="Eliminar gasto"
-                          >
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
-                          </button>
-                        )}
                       </div>
-                    </div>
-                  ))
-              ) : selectedBreakdownCategory.amount > 0 ? (
-                <div className="flex justify-between items-center p-3 rounded-lg bg-surface border border-outline-variant/20">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-bold text-on-surface">Gasto Acumulado</span>
-                    <span className="text-[10px] text-outline">Transacciones anteriores</span>
-                  </div>
-                  <span className="text-label-md font-bold text-error">
-                    -{formatCurrency(selectedBreakdownCategory.amount)}
-                  </span>
-                </div>
-              ) : (
-                <div className="text-center py-6 text-xs text-on-surface-variant font-medium">
-                  No hay gastos registrados en esta categoría.
-                </div>
-              )}
+                    )}
+
+                    {categoryTxs.length === 0 && difference <= 0.009 && (
+                      <div className="text-center py-6 text-xs text-on-surface-variant font-medium">
+                        No hay gastos registrados en esta categoría.
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
           </div>
         </div>
