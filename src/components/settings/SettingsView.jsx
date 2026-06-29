@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode }) {
+export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode, user, onSignOut }) {
   return (
     <div className="w-full max-w-2xl mx-auto px-container-padding-mobile md:px-container-padding-desktop py-8 pb-24">
       <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-6 uppercase tracking-tight font-black">
@@ -8,6 +8,41 @@ export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode
       </h1>
 
       <div className="flex flex-col gap-6">
+        {/* Sección de Cuenta del Usuario */}
+        {user && (
+          <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high animate-fade-in">
+            <h2 className="text-headline-sm font-headline-sm text-on-surface mb-4 flex items-center gap-2">
+              <span className="material-symbols-outlined text-primary">account_circle</span>
+              Cuenta de Usuario
+            </h2>
+
+            <div className="flex flex-col gap-3">
+              <div className="flex justify-between items-center border-b border-surface-container-high pb-3">
+                <div>
+                  <h3 className="text-label-md font-bold text-on-surface">Correo Electrónico</h3>
+                  <p className="text-xs text-on-surface-variant">{user.email}</p>
+                </div>
+                <span className="text-xs bg-primary/10 text-primary font-bold px-2.5 py-1 rounded-full uppercase">
+                  {user.app_metadata?.provider || 'correo'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <div>
+                  <h3 className="text-label-md font-bold text-on-surface">Sesión Activa</h3>
+                  <p className="text-xs text-on-surface-variant">La sesión persistirá automáticamente</p>
+                </div>
+                <button
+                  onClick={onSignOut}
+                  className="bg-error text-white hover:bg-error/90 px-4 py-2 rounded-lg text-label-sm font-bold transition-all duration-200 cursor-pointer active:scale-[0.98]"
+                >
+                  Cerrar Sesión
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Sección de Preferencias de UI */}
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high">
           <h2 className="text-headline-sm font-headline-sm text-on-surface mb-4 flex items-center gap-2">
@@ -44,8 +79,8 @@ export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode
 
           <div className="flex items-center justify-between py-3">
             <div>
-              <h3 className="text-label-md font-bold text-on-surface">Restablecer Datos Simulados</h3>
-              <p className="text-xs text-on-surface-variant">Vuelve a cargar los datos originales de la UI</p>
+              <h3 className="text-label-md font-bold text-on-surface">Restablecer Datos</h3>
+              <p className="text-xs text-on-surface-variant">Vuelve a cargar los datos originales en la base de datos</p>
             </div>
             <button
               onClick={onResetData}
@@ -58,10 +93,11 @@ export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode
 
         {/* Sección Acerca de */}
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high text-center">
-          <p className="text-xs text-outline font-medium">Financial Serenity v1.0.0 (React Migration)</p>
-          <p className="text-[10px] text-outline-variant mt-1">Conectividad con Supabase planificada para la Fase 2</p>
+          <p className="text-xs text-outline font-medium">Financial Serenity v1.1.0 (Supabase Auth & Database)</p>
+          <p className="text-[10px] text-outline-variant mt-1">Conectado a la base de datos en tiempo real de Supabase</p>
         </section>
       </div>
     </div>
   );
 }
+

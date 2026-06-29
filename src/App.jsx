@@ -3,6 +3,7 @@ import Navbar from './components/layout/Navbar';
 import DashboardView from './components/dashboard/DashboardView';
 import ReportsView from './components/reports/ReportsView';
 import SettingsView from './components/settings/SettingsView';
+import AuthView from './components/auth/AuthView';
 import { supabase } from './lib/supabaseClient';
 
 const INITIAL_BALANCE = 580487.00;
@@ -10,18 +11,20 @@ const INITIAL_INCOME = 8450.00;
 const INITIAL_EXPENSES = 2134.50;
 
 const INITIAL_CATEGORIES = [
-  { id: 1, name: 'Vacas Navidad', amount: 850.00, percentage: 40, icon: 'flight_takeoff' },
-  { id: 2, name: 'Salir / Restaurantes', amount: 320.00, percentage: 15, icon: 'restaurant' },
-  { id: 3, name: 'Gasolina', amount: 180.50, percentage: 8, icon: 'local_gas_station' },
-  { id: 4, name: 'DAZN', amount: 29.99, percentage: 2, icon: 'live_tv' }
+  { name: 'Vacas Navidad', amount: 850.00, icon: 'flight_takeoff' },
+  { name: 'Salir / Restaurantes', amount: 320.00, icon: 'restaurant' },
+  { name: 'Gasolina', amount: 180.50, icon: 'local_gas_station' },
+  { name: 'DAZN', amount: 29.99, icon: 'live_tv' }
 ];
 
 const INITIAL_INCOMES = [
-  { id: 1, name: 'Sueldo Alex', description: 'Salario Mensual', amount: 4200.00, icon: 'work' },
-  { id: 2, name: 'Sueldo Aroa', description: 'Salario Mensual', amount: 4250.00, icon: 'work' }
+  { name: 'Sueldo Alex', description: 'Salario Mensual', amount: 4200.00, icon: 'work' },
+  { name: 'Sueldo Aroa', description: 'Salario Mensual', amount: 4250.00, icon: 'work' }
 ];
 
 export default function App() {
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('home');
   const [isDarkMode, setIsDarkMode] = useState(false);
 
@@ -29,8 +32,23 @@ export default function App() {
   const [balance, setBalance] = useState(INITIAL_BALANCE);
   const [income, setIncome] = useState(INITIAL_INCOME);
   const [expenses, setExpenses] = useState(INITIAL_EXPENSES);
-  const [categories, setCategories] = useState(INITIAL_CATEGORIES);
-  const [incomes, setIncomes] = useState(INITIAL_INCOMES);
+  const [categories, setCategories] = useState([]);
+  const [incomes, setIncomes] = useState([]);
+
+  // Subscribe to Auth Session changes
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Sync dark mode class
   useEffect(() => {
@@ -43,72 +61,89 @@ export default function App() {
     }
   }, [isDarkMode]);
 
-  // Load data from Supabase on mount
+  // Load data from Supabase when session changes
   useEffect(() => {
-    async function loadData() {
-      try {
-        // 1. Fetch balance from globals table
-        const { data: globalData, error: globalErr } = await supabase
-          .from('globals')
-          .select('balance')
-          .eq('id', 1)
-          .maybeSingle();
+    if (!session?.user?.id) return;
+    loadUserData(session.user.id);
+  }, [session]);
 
-        if (globalErr) throw globalErr;
-        if (globalData) {
-          setBalance(Number(globalData.balance));
-        }
+  const loadUserData = async (userId) => {
+    try {
+      // 1. Fetch balance from globals table
+      const { data: globalData, error: globalErr } = await supabase
+        .from('globals')
+        .select('balance')
+        .eq('user_id', userId)
+        .maybeSingle();
 
-        // 2. Fetch categories
-        const { data: catData, error: catErr } = await supabase
-          .from('categories')
-          .select('*')
-          .order('id', { ascending: true });
-
-        if (catErr) throw catErr;
-        if (catData && catData.length > 0) {
-          const totalExpenses = catData.reduce((sum, c) => sum + Number(c.amount), 0);
-          setExpenses(totalExpenses);
-
-          const formattedCats = catData.map(c => ({
-            id: c.id,
-            name: c.name,
-            amount: Number(c.amount),
-            icon: c.icon,
-            percentage: totalExpenses > 0 ? Math.round((Number(c.amount) / totalExpenses) * 100) : 0
-          }));
-          setCategories(formattedCats);
-        }
-
-        // 3. Fetch incomes
-        const { data: incData, error: incErr } = await supabase
-          .from('incomes')
-          .select('*')
-          .order('id', { ascending: true });
-
-        if (incErr) throw incErr;
-        if (incData && incData.length > 0) {
-          const totalIncomeAmt = incData.reduce((sum, inc) => sum + Number(inc.amount), 0);
-          setIncome(totalIncomeAmt);
-
-          const formattedIncs = incData.map(inc => ({
-            id: inc.id,
-            name: inc.name,
-            description: inc.description,
-            amount: Number(inc.amount),
-            icon: inc.icon
-          }));
-          setIncomes(formattedIncs);
-        }
-      } catch (error) {
-        console.warn('Could not sync with Supabase tables. Using local simulated data as fallback.', error);
+      if (globalErr) throw globalErr;
+      if (globalData) {
+        setBalance(Number(globalData.balance));
+      } else {
+        // Fallback if trigger was slow
+        await supabase.from('globals').insert({ user_id: userId, balance: INITIAL_BALANCE });
+        setBalance(INITIAL_BALANCE);
       }
+
+      // 2. Fetch categories
+      const { data: catData, error: catErr } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('user_id', userId)
+        .order('id', { ascending: true });
+
+      if (catErr) throw catErr;
+      if (catData && catData.length > 0) {
+        const totalExpenses = catData.reduce((sum, c) => sum + Number(c.amount), 0);
+        setExpenses(totalExpenses);
+
+        const formattedCats = catData.map(c => ({
+          id: c.id,
+          name: c.name,
+          amount: Number(c.amount),
+          icon: c.icon,
+          percentage: totalExpenses > 0 ? Math.round((Number(c.amount) / totalExpenses) * 100) : 0
+        }));
+        setCategories(formattedCats);
+      } else {
+        setCategories([]);
+        setExpenses(0);
+      }
+
+      // 3. Fetch incomes
+      const { data: incData, error: incErr } = await supabase
+        .from('incomes')
+        .select('*')
+        .eq('user_id', userId)
+        .order('id', { ascending: true });
+
+      if (incErr) throw incErr;
+      if (incData && incData.length > 0) {
+        const totalIncomeAmt = incData.reduce((sum, inc) => sum + Number(inc.amount), 0);
+        setIncome(totalIncomeAmt);
+
+        const formattedIncs = incData.map(inc => ({
+          id: inc.id,
+          name: inc.name,
+          description: inc.description,
+          amount: Number(inc.amount),
+          icon: inc.icon
+        }));
+        setIncomes(formattedIncs);
+      } else {
+        setIncomes([]);
+        setIncome(0);
+      }
+    } catch (error) {
+      console.warn('Could not sync user data with Supabase tables.', error);
     }
-    loadData();
-  }, []);
+  };
 
   // Handle transaction insertion
   const handleAddTransaction = async ({ type = 'expense', amount, category }) => {
+    if (!session?.user?.id) return;
+    const userId = session.user.id;
+
     if (type === 'expense') {
       let matchedCategoryName = category;
       
@@ -142,7 +177,6 @@ export default function App() {
             return c;
           });
         } else {
-          // Create new category if it doesn't exist
           const defaultIcons = {
             'Alimentación': 'local_mall',
             'Servicios': 'home',
@@ -173,11 +207,12 @@ export default function App() {
         await supabase
           .from('globals')
           .update({ balance: newBalance })
-          .eq('id', 1);
+          .eq('user_id', userId);
 
         const { data: catData } = await supabase
           .from('categories')
           .select('*')
+          .eq('user_id', userId)
           .eq('name', matchedCategoryName)
           .maybeSingle();
 
@@ -195,6 +230,7 @@ export default function App() {
           await supabase
             .from('categories')
             .insert({
+              user_id: userId,
               name: matchedCategoryName,
               amount: amount,
               icon: defaultIcons[matchedCategoryName] || 'payments'
@@ -259,11 +295,12 @@ export default function App() {
         await supabase
           .from('globals')
           .update({ balance: newBalance })
-          .eq('id', 1);
+          .eq('user_id', userId);
 
         const { data: incData } = await supabase
           .from('incomes')
           .select('*')
+          .eq('user_id', userId)
           .eq('name', targetIncomeName)
           .maybeSingle();
 
@@ -276,6 +313,7 @@ export default function App() {
           await supabase
             .from('incomes')
             .insert({
+              user_id: userId,
               name: targetIncomeName,
               description: targetDescription,
               amount: amount,
@@ -289,18 +327,20 @@ export default function App() {
   };
 
   const handleUpdateBalance = async (newBalance) => {
+    if (!session?.user?.id) return;
     setBalance(newBalance);
     try {
       await supabase
         .from('globals')
         .update({ balance: newBalance })
-        .eq('id', 1);
+        .eq('user_id', session.user.id);
     } catch (err) {
       console.error('Error updating balance in Supabase:', err);
     }
   };
 
   const handleUpdateIncome = async (updatedIncome) => {
+    if (!session?.user?.id) return;
     setIncomes(prev => {
       const updated = prev.map(inc => inc.id === updatedIncome.id ? updatedIncome : inc);
       const totalIncome = updated.reduce((sum, inc) => sum + inc.amount, 0);
@@ -325,6 +365,7 @@ export default function App() {
 
   // Handle adding new custom category
   const handleAddCategory = async ({ name, icon }) => {
+    if (!session?.user?.id) return;
     setCategories(prev => {
       const updated = [
         ...prev,
@@ -343,6 +384,7 @@ export default function App() {
       await supabase
         .from('categories')
         .insert({
+          user_id: session.user.id,
           name,
           amount: 0,
           icon
@@ -352,19 +394,64 @@ export default function App() {
     }
   };
 
+  // Reset simulated data in Supabase for user
+  const handleResetData = async () => {
+    if (!session?.user?.id) return;
+    const userId = session.user.id;
 
-  // Reset simulated data
-  const handleResetData = () => {
-    setBalance(INITIAL_BALANCE);
-    setIncome(INITIAL_INCOME);
-    setExpenses(INITIAL_EXPENSES);
-    setCategories(INITIAL_CATEGORIES);
-    setIncomes(INITIAL_INCOMES);
+    try {
+      // 1. Reset balance
+      await supabase.from('globals').update({ balance: INITIAL_BALANCE }).eq('user_id', userId);
+      
+      // 2. Delete existing categories and insert initial ones
+      await supabase.from('categories').delete().eq('user_id', userId);
+      await supabase.from('categories').insert(
+        INITIAL_CATEGORIES.map(c => ({
+          user_id: userId,
+          name: c.name,
+          amount: c.amount,
+          icon: c.icon
+        }))
+      );
+
+      // 3. Delete existing incomes and insert initial ones
+      await supabase.from('incomes').delete().eq('user_id', userId);
+      await supabase.from('incomes').insert(
+        INITIAL_INCOMES.map(inc => ({
+          user_id: userId,
+          name: inc.name,
+          description: inc.description,
+          amount: inc.amount,
+          icon: inc.icon
+        }))
+      );
+
+      // Reload local state
+      await loadUserData(userId);
+    } catch (err) {
+      console.error('Error resetting database data:', err);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
   };
 
   const toggleDarkMode = () => {
     setIsDarkMode(!isDarkMode);
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return <AuthView />;
+  }
 
   const savings = income - expenses;
 
@@ -374,14 +461,13 @@ export default function App() {
   
   // Simulated goal values
   const goalTarget = 1000;
-  // Let's set goalAmount as 65% of 1000 = €650 by default, or scale it dynamically with savings!
   const goalProgress = Math.min(100, Math.max(0, Math.round((savings / goalTarget) * 100)));
   const goalAmount = Math.max(0, Math.round(savings));
 
   return (
     <div className="min-h-screen bg-background text-on-background pb-[100px] md:pb-0 font-body-md transition-colors duration-250">
       {/* Barra de Navegación común */}
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} user={session.user} onSignOut={handleSignOut} />
 
       {/* Renderizado Condicional de Vistas */}
       <div className="animate-fade-in">
@@ -402,8 +488,9 @@ export default function App() {
 
         {activeTab === 'reports' && (
           <ReportsView
-            balance={balance / 10} // Just standard scaling like the original mockup value: €58,048.70 vs €580,487.00
+            balance={balance}
             incomeSources={incomes}
+            categories={categories}
             savingsRate={savingsRate}
             savingsRateChange={5} // Fixed comparison from mockup
             goalProgress={goalProgress}
@@ -417,9 +504,12 @@ export default function App() {
             onResetData={handleResetData}
             isDarkMode={isDarkMode}
             onToggleDarkMode={toggleDarkMode}
+            user={session.user}
+            onSignOut={handleSignOut}
           />
         )}
       </div>
     </div>
   );
 }
+

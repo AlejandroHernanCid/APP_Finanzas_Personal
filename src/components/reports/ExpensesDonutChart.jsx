@@ -1,17 +1,55 @@
 import React, { useState } from 'react';
 
-export default function ExpensesDonutChart() {
+export default function ExpensesDonutChart({ categories = [] }) {
   const [activeSegment, setActiveSegment] = useState(null);
 
-  const totalAmount = 3420;
+  const totalAmount = categories.reduce((sum, c) => sum + c.amount, 0);
 
-  const segments = [
-    { id: 'salir', label: 'Salir', percentage: 45, amount: 1539, color: '#fea619', strokeDash: '113 251', strokeOffset: '0', icon: 'local_dining', iconColorClass: 'text-secondary-container' },
-    { id: 'gasolina', label: 'Gasolina', percentage: 25, amount: 855, color: '#004ac6', strokeDash: '62 251', strokeOffset: '-113', icon: 'directions_car', iconColorClass: 'text-primary' },
-    { id: 'otros', label: 'Otros', percentage: 15, amount: 513, color: '#737686', strokeDash: '37 251', strokeOffset: '-175', icon: 'payments', iconColorClass: 'text-outline' },
-    { id: 'dazn', label: 'DAZN', percentage: 10, amount: 342, color: '#ba1a1a', strokeDash: '25 251', strokeOffset: '-212', icon: 'tv', iconColorClass: 'text-error' },
-    { id: 'gimnasio', label: 'Gimnasio', percentage: 5, amount: 171, color: '#ffb95f', strokeDash: '12 251', strokeOffset: '-237', icon: 'fitness_center', iconColorClass: 'text-secondary-fixed-dim' }
-  ];
+  let segments = [];
+
+  if (totalAmount === 0) {
+    segments = [
+      {
+        id: 'no-expenses',
+        label: 'Sin Gastos',
+        percentage: 0,
+        amount: 0,
+        color: '#dae2fd',
+        strokeDash: '251.3 251.3',
+        strokeOffset: '0',
+        icon: 'payments',
+        iconColorStyle: '#737686'
+      }
+    ];
+  } else {
+    const activeCategories = categories.filter(c => c.amount > 0);
+    let accumulatedPercentage = 0;
+
+    segments = activeCategories.map((c, index) => {
+      const percentage = Math.round((c.amount / totalAmount) * 100);
+
+      const dashLength = (c.amount / totalAmount) * 251.3;
+      const strokeDash = `${dashLength.toFixed(1)} 251.3`;
+
+      const strokeOffset = - (accumulatedPercentage / 100) * 251.3;
+      accumulatedPercentage += (c.amount / totalAmount) * 100;
+
+      const colors = ['#fea619', '#004ac6', '#737686', '#ba1a1a', '#ffb95f', '#4caf50', '#9c27b0', '#00bcd4'];
+      const color = colors[index % colors.length];
+
+      return {
+        id: c.id || index.toString(),
+        label: c.name,
+        percentage,
+        amount: c.amount,
+        color,
+        strokeDash,
+        strokeOffset: strokeOffset.toFixed(1),
+        icon: c.icon,
+        iconColorStyle: color
+      };
+    });
+  }
 
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('es-ES', {
@@ -32,11 +70,11 @@ export default function ExpensesDonutChart() {
   return (
     <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high">
       <h2 className="font-headline-sm text-headline-sm text-on-surface mb-1">DESGLOSE DE GASTOS</h2>
-      <p className="font-label-sm text-label-sm text-outline mb-6">Últimos 3 Meses</p>
+      <p className="font-label-sm text-label-sm text-outline mb-6">Gastos en Tiempo Real</p>
       
       <div className="flex flex-col sm:flex-row items-center gap-8 md:gap-12">
         {/* Donut Chart SVG */}
-        <div className="relative w-36 h-36 shrink-0 group">
+        <div className="relative w-36 h-36 shrink-0 group animate-fade-in">
           <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
             {/* Background base circle */}
             <circle cx="50" cy="50" fill="none" r="40" stroke="#f2f3ff" strokeWidth="16"></circle>
@@ -68,13 +106,13 @@ export default function ExpensesDonutChart() {
 
           {/* Middle text */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            <span className="font-label-sm text-label-sm text-outline uppercase tracking-wider text-center max-w-[80px] truncate">
               {activeSegment ? activeSegment.label : 'Total'}
             </span>
             <span className="font-body-md text-body-md font-bold text-on-surface transition-all duration-200">
               {activeSegment ? formatCurrency(activeSegment.amount) : formatCurrency(totalAmount)}
             </span>
-            {activeSegment && (
+            {activeSegment && activeSegment.id !== 'no-expenses' && (
               <span className="text-[10px] text-primary font-bold animate-pulse">
                 {activeSegment.percentage}%
               </span>
@@ -96,7 +134,7 @@ export default function ExpensesDonutChart() {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className={`material-symbols-outlined ${seg.iconColorClass}`} style={{ fontSize: '20px' }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '20px', color: seg.iconColorStyle }}>
                     {seg.icon}
                   </span>
                   <span className={`font-label-md text-label-md transition-colors ${isHighlighted ? 'text-primary font-bold' : 'text-on-surface-variant'}`}>
@@ -117,3 +155,4 @@ export default function ExpensesDonutChart() {
     </section>
   );
 }
+

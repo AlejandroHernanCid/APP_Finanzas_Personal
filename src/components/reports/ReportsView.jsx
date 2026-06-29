@@ -8,6 +8,7 @@ import IncomeSourcesSummary from './IncomeSourcesSummary';
 export default function ReportsView({
   balance = 58048.70,
   incomeSources,
+  categories = [],
   // We can pass current statistics metrics to make it even more modular!
   savingsRate,
   savingsRateChange,
@@ -34,7 +35,8 @@ export default function ReportsView({
         <BalanceLineChart balance={balance} />
 
         {/* Gráfico Donut de Desglose de Gastos */}
-        <ExpensesDonutChart />
+        <ExpensesDonutChart categories={categories} />
+
 
         {/* Paneles de KPIs (Tasa de ahorro / Objetivo de ahorro) */}
         <KpiPanels

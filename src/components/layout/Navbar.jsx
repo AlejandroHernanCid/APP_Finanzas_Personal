@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function Navbar({ activeTab, setActiveTab }) {
+export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([
     { id: 1, text: '¡Buen trabajo! Has ahorrado un 40% este mes.', read: false },
@@ -23,14 +23,27 @@ export default function Navbar({ activeTab, setActiveTab }) {
       {/* TopAppBar (Web/Desktop) */}
       <header className="hidden md:flex bg-surface dark:bg-surface w-full top-0 sticky shadow-sm justify-between items-center px-container-padding-desktop py-4 z-40 backdrop-blur-md bg-opacity-95">
         <div className="flex items-center gap-4">
-          <img
-            className="w-10 h-10 rounded-full object-cover border border-primary/20"
-            alt="Foto de perfil del profesional"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSNBicheIkOOEv2_XPgXqaLX0ws4Puvpo7X2dtw35pxwAFt-eOe3efsc9e8VLUu-2gVHvGsAKFiH7EeZE4qo49BozAGj0GmZy4WTn_4ww5HJ3-rrcTtsN76G6qhpYQfTLhRsKvN2LX-9AISe2hKLtbbB9YJD28nsL0hiDFcfdIjm7fkzP9i1MzeV93YFK-hkT38rtgQeqmY8IvevieVok2_Jw8W6UlRdv_ZAsO8Cqh5JZZ6iDJDuiN-Pz59hmUPD-SLRhl0y2kOB4j"
-          />
-          <h1 className="text-headline-md font-headline-md font-bold text-primary dark:text-primary-fixed-dim tracking-tight">
-            Financial Serenity
-          </h1>
+          {user?.user_metadata?.avatar_url ? (
+            <img
+              className="w-10 h-10 rounded-full object-cover border border-primary/20"
+              alt="Foto de perfil"
+              src={user.user_metadata.avatar_url}
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center border border-primary/20 text-sm uppercase">
+              {user?.email?.[0] || 'U'}
+            </div>
+          )}
+          <div>
+            <h1 className="text-headline-md font-headline-md font-bold text-primary dark:text-primary-fixed-dim tracking-tight leading-none">
+              Financial Serenity
+            </h1>
+            {user && (
+              <span className="text-[10px] text-outline font-medium block mt-0.5">
+                {user.email}
+              </span>
+            )}
+          </div>
         </div>
 
         <nav className="flex gap-8 items-center relative">
@@ -107,21 +120,41 @@ export default function Navbar({ activeTab, setActiveTab }) {
               </div>
             )}
           </div>
+
+          {/* Botón Cerrar Sesión */}
+          {onSignOut && (
+            <button
+              onClick={onSignOut}
+              className="text-on-surface hover:bg-error/15 hover:text-error transition-colors p-2 rounded-full active:opacity-80 relative flex items-center justify-center cursor-pointer"
+              title="Cerrar Sesión"
+            >
+              <span className="material-symbols-outlined block">
+                logout
+              </span>
+            </button>
+          )}
         </nav>
       </header>
 
       {/* TopAppBar (Mobile) */}
       <header className="md:hidden bg-surface dark:bg-surface w-full top-0 sticky shadow-sm flex justify-between items-center px-container-padding-mobile py-4 z-40 backdrop-blur-md bg-opacity-95">
         <div className="flex items-center gap-3">
-          <img
-            className="w-8 h-8 rounded-full object-cover border border-primary/20"
-            alt="Foto de perfil del profesional móvil"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVet0B22JGhb2IMZXA12W8-cAwPxJKGVuR-9NP-6vqMfMF-tgow5aFEa9YM3vzQIv7ztopFpLd_WCmWL_yTIixyjsiNL8MLqqpsMg4dNBPyq75ltl4oSK2qWeR7_zB07kzHHTmkWZF-7dsLxIAyef9_53tvb0r17QksFgMV0hPPF_SCefCTkfG6FRNdCXjmv0V4pp7pxQMXdLciS0rKKjXNHuC_o-yxV2u6U9TshHT76naUwqd6v6GStmfyQmVypx-WxdFlTKiswhg"
-          />
+          {user?.user_metadata?.avatar_url ? (
+            <img
+              className="w-8 h-8 rounded-full object-cover border border-primary/20"
+              alt="Foto de perfil"
+              src={user.user_metadata.avatar_url}
+            />
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center border border-primary/20 text-xs uppercase">
+              {user?.email?.[0] || 'U'}
+            </div>
+          )}
           <h1 className="text-headline-sm font-headline-sm font-bold text-primary dark:text-primary-fixed-dim">
             Financial Serenity
           </h1>
         </div>
+
 
         {/* Botón Notificaciones Móvil */}
         <div className="relative">
