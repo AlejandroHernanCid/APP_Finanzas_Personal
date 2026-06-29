@@ -59,19 +59,21 @@ export default function AuthView() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 relative overflow-hidden select-none">
+    <div className="h-screen w-screen flex items-center justify-center bg-background px-4 relative overflow-hidden select-none">
       {/* Background gradients for premium glassmorphism feel */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary-container/10 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="w-full max-w-md bg-surface/80 dark:bg-inverse-surface/10 backdrop-blur-xl border border-surface-container-high dark:border-outline-variant/10 rounded-3xl p-8 shadow-2xl relative z-10 transition-all duration-300">
+      <div className="w-full max-w-md bg-surface/80 dark:bg-inverse-surface/10 backdrop-blur-xl border border-surface-container-high dark:border-outline-variant/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10 transition-all duration-300">
 
         {/* Header Logo & Title */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 text-primary mb-4">
-            <span className="material-symbols-outlined text-[32px] fill-1 font-bold">
-              account_balance_wallet
-            </span>
+        <div className="text-center mb-4 sm:mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-3 overflow-hidden shadow-sm">
+            <img 
+              src="/logo-512.png" 
+              alt="True Balance Logo" 
+              className="w-full h-full object-cover"
+            />
           </div>
           <h1 className="text-headline-md font-headline-md text-on-surface font-black tracking-tight uppercase">
             True Balance
@@ -153,7 +155,7 @@ export default function AuthView() {
         </form>
 
         {/* Divider */}
-        <div className="relative flex py-5 items-center">
+        <div className="relative flex py-3 sm:py-5 items-center">
           <div className="flex-grow border-t border-outline-variant/30"></div>
           <span className="flex-shrink mx-4 text-outline text-xs font-bold uppercase tracking-widest">O continúa con</span>
           <div className="flex-grow border-t border-outline-variant/30"></div>
@@ -189,7 +191,7 @@ export default function AuthView() {
         </div>
 
         {/* Footer Toggle Switch */}
-        <div className="text-center mt-8">
+        <div className="text-center mt-4 sm:mt-6">
           <p className="text-xs text-on-surface-variant font-medium">
             {isSignUp ? '¿Ya tienes una cuenta?' : '¿No tienes cuenta todavía?'}
             <button
