@@ -181,6 +181,7 @@ export default function App() {
       if (globalData) {
         setBalance(Number(globalData.balance));
         effectiveId = globalData.user_id;
+        setInitialBalancePrompt(false);
       } else {
         // En lugar de inicializar a 0 directamente, mostramos el prompt
         setInitialBalancePrompt(true);
