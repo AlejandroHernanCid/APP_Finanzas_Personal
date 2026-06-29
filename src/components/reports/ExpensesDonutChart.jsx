@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function ExpensesDonutChart({ categories = [], balance = 0 }) {
+export default function ExpensesDonutChart({ categories = [], income = 0 }) {
   const [activeSegment, setActiveSegment] = useState(null);
 
   const totalAmount = categories.reduce((sum, c) => sum + c.amount, 0);
@@ -26,7 +26,7 @@ export default function ExpensesDonutChart({ categories = [], balance = 0 }) {
     let accumulatedPercentage = 0;
 
     segments = activeCategories.map((c, index) => {
-      const percentage = balance > 0 ? Math.round((c.amount / balance) * 100) : 0;
+      const percentage = income > 0 ? Math.round((c.amount / income) * 100) : 0;
 
       const dashLength = (c.amount / totalAmount) * 251.3;
       const strokeDash = `${dashLength.toFixed(1)} 251.3`;

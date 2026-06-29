@@ -88,29 +88,7 @@ export default function App() {
         setInitialBalancePrompt(true);
       }
 
-      // 2. Fetch categories for this specific month
-      let { data: catData, error: catErr } = await supabase
-        .from('categories')
-        .select('*')
-        .eq('user_id', userId)
-        .eq('month', month)
-        .order('id', { ascending: true });
-
-      if (catErr) throw catErr;
-
-      const totalExpenses = (catData || []).reduce((sum, c) => sum + Number(c.amount), 0);
-      setExpenses(totalExpenses);
-
-      const formattedCats = (catData || []).map(c => ({
-        id: c.id,
-        name: c.name,
-        amount: Number(c.amount),
-        icon: c.icon,
-        percentage: currentBalance > 0 ? Math.round((Number(c.amount) / currentBalance) * 100) : 0
-      }));
-      setCategories(formattedCats);
-
-      // 3. Fetch incomes for this specific month
+      // 2. Fetch incomes for this specific month
       let { data: incData, error: incErr } = await supabase
         .from('incomes')
         .select('*')
@@ -131,6 +109,28 @@ export default function App() {
         icon: inc.icon
       }));
       setIncomes(formattedIncs);
+
+      // 3. Fetch categories for this specific month
+      let { data: catData, error: catErr } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('month', month)
+        .order('id', { ascending: true });
+
+      if (catErr) throw catErr;
+
+      const totalExpenses = (catData || []).reduce((sum, c) => sum + Number(c.amount), 0);
+      setExpenses(totalExpenses);
+
+      const formattedCats = (catData || []).map(c => ({
+        id: c.id,
+        name: c.name,
+        amount: Number(c.amount),
+        icon: c.icon,
+        percentage: totalIncomeAmt > 0 ? Math.round((Number(c.amount) / totalIncomeAmt) * 100) : 0
+      }));
+      setCategories(formattedCats);
 
       // 4. Fetch all categories and incomes for all months to build monthlyStats dynamically
       const { data: allCats } = await supabase.from('categories').select('month, amount').eq('user_id', userId);
@@ -224,7 +224,7 @@ export default function App() {
 
         return updated.map(c => ({
           ...c,
-          percentage: newBalance > 0 ? Math.round((c.amount / newBalance) * 100) : 0
+          percentage: income > 0 ? Math.round((c.amount / income) * 100) : 0
         }));
       });
 
@@ -511,7 +511,7 @@ export default function App() {
       setExpenses(totalExpenses);
       return updated.map(c => ({
         ...c,
-        percentage: newBalance > 0 ? Math.round((c.amount / newBalance) * 100) : 0
+        percentage: income > 0 ? Math.round((c.amount / income) * 100) : 0
       }));
     });
 
@@ -554,7 +554,7 @@ export default function App() {
       setExpenses(totalExpenses);
       return updated.map(c => ({
         ...c,
-        percentage: newBalance > 0 ? Math.round((c.amount / newBalance) * 100) : 0
+        percentage: income > 0 ? Math.round((c.amount / income) * 100) : 0
       }));
     });
 
@@ -647,7 +647,7 @@ export default function App() {
 
         {activeTab === 'reports' && (
           <ReportsView
-            balance={balance}
+            income={income}
             incomeSources={incomes}
             categories={categories}
             savingsRate={savingsRate}
