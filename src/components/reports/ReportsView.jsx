@@ -6,9 +6,10 @@ import KpiPanels from './KpiPanels';
 import IncomeSourcesSummary from './IncomeSourcesSummary';
 
 export default function ReportsView({
-  balance = 58048.70,
+  balance = 0,
   incomeSources,
   categories = [],
+  monthlyStats = [],
   // We can pass current statistics metrics to make it even more modular!
   savingsRate,
   savingsRateChange,
@@ -32,7 +33,7 @@ export default function ReportsView({
       {/* Main content grid */}
       <main className="flex flex-col gap-gutter mt-4">
         {/* Gráfico de Balance Lineal */}
-        <BalanceLineChart balance={balance} />
+        <BalanceLineChart balance={balance} monthlyStats={monthlyStats} />
 
         {/* Gráfico Donut de Desglose de Gastos */}
         <ExpensesDonutChart categories={categories} />

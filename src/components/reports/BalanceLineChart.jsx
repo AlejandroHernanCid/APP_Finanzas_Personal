@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function BalanceLineChart({ balance = 58048.70 }) {
+export default function BalanceLineChart({ balance = 0, monthlyStats = [] }) {
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
   const formatCurrency = (val) => {
@@ -10,26 +10,78 @@ export default function BalanceLineChart({ balance = 58048.70 }) {
     }).format(val);
   };
 
-  // Mock data for the points to show tooltips
-  const pointsData = {
-    primary: [
-      { cx: 10, cy: 100, label: 'Ingresos Julio', value: 4200.00 },
-      { cx: 150, cy: 40, label: 'Ingresos Agosto', value: 8450.00 },
-      { cx: 290, cy: 20, label: 'Ingresos Septiembre', value: 9200.00 }
-    ],
-    secondary: [
-      { cx: 10, cy: 80, label: 'Gastos Julio', value: 2400.00 },
-      { cx: 150, cy: 90, label: 'Gastos Agosto', value: 2134.50 },
-      { cx: 290, cy: 60, label: 'Gastos Septiembre', value: 1850.00 }
-    ]
+  // Find max value to scale chart points properly (minimum scale height is 1000)
+  const maxVal = Math.max(
+    1000,
+    ...monthlyStats.map(s => s.income),
+    ...monthlyStats.map(s => s.expenses)
+  );
+
+  const monthsMap = {
+    'JUNIO': { abbrev: 'JUN', cx: 20 },
+    'JULIO': { abbrev: 'JUL', cx: 85 },
+    'AGOSTO': { abbrev: 'AGO', cx: 150 },
+    'SEPTIEMBRE': { abbrev: 'SEP', cx: 215 },
+    'OCTUBRE': { abbrev: 'OCT', cx: 280 }
   };
+
+  // Generate chart paths and points
+  // SVG viewBox is 300x150. Graph area height is between y=20 and y=120 (height=100)
+  const primaryPoints = [];
+  const secondaryPoints = [];
+
+  monthlyStats.forEach(stat => {
+    const config = monthsMap[stat.month];
+    if (!config) return;
+
+    // y position is inverted in SVG: max value is at y=20, min value (0) is at y=120
+    const primaryY = 120 - (stat.income / maxVal) * 100;
+    const secondaryY = 120 - (stat.expenses / maxVal) * 100;
+
+    primaryPoints.push({
+      cx: config.cx,
+      cy: Math.round(primaryY),
+      label: `Ingresos ${stat.month}`,
+      value: stat.income,
+      monthAbbrev: config.abbrev
+    });
+
+    secondaryPoints.push({
+      cx: config.cx,
+      cy: Math.round(secondaryY),
+      label: `Gastos ${stat.month}`,
+      value: stat.expenses,
+      monthAbbrev: config.abbrev
+    });
+  });
+
+  // Sort by cx ascending to draw path correctly
+  primaryPoints.sort((a, b) => a.cx - b.cx);
+  secondaryPoints.sort((a, b) => a.cx - b.cx);
+
+  // Generate SVG path strings "M cx cy L cx cy ..."
+  const primaryPath = primaryPoints.length > 0
+    ? primaryPoints.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.cx} ${pt.cy}`).join(' ')
+    : '';
+
+  const secondaryPath = secondaryPoints.length > 0
+    ? secondaryPoints.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.cx} ${pt.cy}`).join(' ')
+    : '';
+
+  // Area under primary line: starts at first point, goes to all points, then drops to bottom line (y=120) and goes back to first point's X
+  let primaryAreaPath = '';
+  if (primaryPoints.length > 0) {
+    const first = primaryPoints[0];
+    const last = primaryPoints[primaryPoints.length - 1];
+    primaryAreaPath = `${primaryPath} L ${last.cx} 120 L ${first.cx} 120 Z`;
+  }
 
   return (
     <section className="bg-surface ambient-shadow rounded-xl p-5 relative mt-2 border border-surface-container-high">
       <div className="flex justify-between items-start mb-6">
         <div>
           <h2 className="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">
-            BALANCE PERÍODO
+            BALANCE TOTAL
           </h2>
           <p className="font-headline-md text-headline-md text-on-surface">
             {formatCurrency(balance)}
@@ -62,12 +114,16 @@ export default function BalanceLineChart({ balance = 58048.70 }) {
           <line className="grid-line" x1="0" x2="300" y1="70" y2="70"></line>
           <line className="grid-line" x1="0" x2="300" y1="120" y2="120"></line>
 
-          {/* Área bajo la línea primaria */}
-          <path className="chart-area-primary" d="M 10 100 L 150 40 L 290 20 L 290 120 L 10 120 Z"></path>
+          {/* Área bajo la línea primaria (Ingresos) */}
+          {primaryAreaPath && (
+            <path className="chart-area-primary" d={primaryAreaPath}></path>
+          )}
 
           {/* Línea Primaria (Ingresos) */}
-          <path className="line-primary" d="M 10 100 L 150 40 L 290 20"></path>
-          {pointsData.primary.map((pt, i) => (
+          {primaryPath && (
+            <path className="line-primary" d={primaryPath}></path>
+          )}
+          {primaryPoints.map((pt, i) => (
             <circle
               key={`p-${i}`}
               className="chart-point-primary cursor-pointer hover:r-6 transition-all"
@@ -80,8 +136,10 @@ export default function BalanceLineChart({ balance = 58048.70 }) {
           ))}
 
           {/* Línea Secundaria (Gastos) */}
-          <path className="line-secondary" d="M 10 80 L 150 90 L 290 60"></path>
-          {pointsData.secondary.map((pt, i) => (
+          {secondaryPath && (
+            <path className="line-secondary" d={secondaryPath}></path>
+          )}
+          {secondaryPoints.map((pt, i) => (
             <circle
               key={`s-${i}`}
               className="chart-point-secondary cursor-pointer hover:r-6 transition-all"
@@ -94,15 +152,11 @@ export default function BalanceLineChart({ balance = 58048.70 }) {
           ))}
 
           {/* Etiquetas del Eje X */}
-          <text className="chart-label" textAnchor="middle" x="10" y="145">
-            JUL
-          </text>
-          <text className="chart-label" textAnchor="middle" x="150" y="145">
-            AGO
-          </text>
-          <text className="chart-label" textAnchor="middle" x="290" y="145">
-            SEP
-          </text>
+          {Object.entries(monthsMap).map(([mName, mConf]) => (
+            <text key={mName} className="chart-label" textAnchor="middle" x={mConf.cx} y="145">
+              {mConf.abbrev}
+            </text>
+          ))}
         </svg>
 
         {/* Tooltip Dinámico */}

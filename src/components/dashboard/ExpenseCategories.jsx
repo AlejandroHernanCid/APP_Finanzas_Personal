@@ -19,10 +19,15 @@ const PRESET_ICONS = [
   { name: 'live_tv', label: 'Streaming' }
 ];
 
-export default function ExpenseCategories({ categories, onAddCategory }) {
+export default function ExpenseCategories({ categories, onAddCategory, onUpdateCategory, onDeleteCategory }) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [newCatIcon, setNewCatIcon] = useState('shopping_bag');
+
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [editCatName, setEditCatName] = useState('');
+  const [editCatIcon, setEditCatIcon] = useState('shopping_bag');
+  const [editCatAmount, setEditCatAmount] = useState('');
 
   const defaultCategories = [
     { id: 1, name: 'Vacas Navidad', amount: 850.00, percentage: 15, progress: 80, icon: 'flight_takeoff' },
@@ -57,6 +62,35 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
     setShowAddModal(false);
   };
 
+  const handleOpenEdit = (cat) => {
+    setEditingCategory(cat);
+    setEditCatName(cat.name);
+    setEditCatIcon(cat.icon || 'payments');
+    setEditCatAmount(cat.amount.toString());
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    if (!editCatName || editCatAmount === '') return;
+
+    if (onUpdateCategory) {
+      onUpdateCategory({
+        ...editingCategory,
+        name: editCatName,
+        icon: editCatIcon,
+        amount: parseFloat(editCatAmount)
+      });
+    }
+
+    setEditingCategory(null);
+  };
+
+  const handleDelete = (catId) => {
+    if (onDeleteCategory) {
+      onDeleteCategory(catId);
+    }
+  };
+
   return (
     <section className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_4px_20px_rgba(15,23,42,0.05)] h-full">
       <div className="flex justify-between items-center mb-6">
@@ -64,7 +98,6 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
           <span className="material-symbols-outlined text-secondary-container">category</span>
           Gastos por Categoría
         </h2>
-        <button className="text-primary text-label-sm font-label-sm hover:underline">Editar</button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -73,19 +106,41 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
             key={cat.id}
             className="p-4 rounded-xl border border-surface-container-high bg-surface hover:shadow-md transition-all cursor-pointer relative overflow-hidden group"
           >
-            <div className="absolute inset-0 bg-secondary-container opacity-0 group-hover:opacity-[0.03] transition-opacity"></div>
+            <div className="absolute inset-0 bg-secondary-container opacity-0 group-hover:opacity-[0.03] transition-opacity pointer-events-none"></div>
             <div className="flex justify-between items-start mb-4">
               <div className="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
                 <span className="material-symbols-outlined">{cat.icon || 'payments'}</span>
               </div>
-              <span className="text-label-sm font-label-sm px-2 py-1 bg-surface-container rounded-md text-on-surface-variant">
-                {cat.percentage}%
-              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenEdit(cat);
+                  }}
+                  className="text-on-surface-variant hover:bg-surface-container-high p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+                  title="Editar Categoría"
+                >
+                  <span className="material-symbols-outlined text-[18px]">edit</span>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (confirm(`¿Estás seguro de que deseas eliminar la categoría "${cat.name}" y su gasto acumulado?`)) {
+                      handleDelete(cat.id);
+                    }
+                  }}
+                  className="text-error hover:bg-error-container/20 p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+                  title="Eliminar Categoría"
+                >
+                  <span className="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+                <span className="text-xs font-bold px-2 py-1 bg-surface-container rounded-md text-on-surface-variant ml-1">
+                  {cat.percentage}%
+                </span>
+              </div>
             </div>
             <h3 className="text-label-md font-label-md text-on-surface mb-1">{cat.name}</h3>
             <p className="text-headline-sm font-headline-sm text-on-surface">{formatCurrency(cat.amount)}</p>
-
-            {/* Removed progress bar container since budget limit was removed */}
           </div>
         ))}
 
@@ -170,6 +225,106 @@ export default function ExpenseCategories({ categories, onAddCategory }) {
               >
                 Crear Categoría
               </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal para editar categoría */}
+      {editingCategory && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-xl max-w-md w-full p-6 shadow-2xl border border-outline-variant">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-bold text-headline-sm text-on-surface">Editar Categoría</h3>
+              <button
+                type="button"
+                onClick={() => setEditingCategory(null)}
+                className="text-on-surface-variant hover:bg-surface-container-low p-1 rounded-full transition-colors"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <form onSubmit={handleSaveEdit} className="flex flex-col gap-4">
+              {/* Vista previa en tiempo real */}
+              <div className="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl border border-outline-variant/30">
+                <div className="w-12 h-12 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shadow-inner">
+                  <span className="material-symbols-outlined text-[28px]">{editCatIcon || 'payments'}</span>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Vista Previa</span>
+                  <span className="text-body-md font-semibold text-on-surface truncate">
+                    {editCatName || 'Categoría'}
+                  </span>
+                  <span className="text-xs text-outline font-medium">
+                    {formatCurrency(parseFloat(editCatAmount) || 0)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-label-sm font-label-sm text-on-surface-variant">Nombre de la Categoría</label>
+                <input
+                  type="text"
+                  required
+                  value={editCatName}
+                  onChange={(e) => setEditCatName(e.target.value)}
+                  className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none transition-colors"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-label-sm font-label-sm text-on-surface-variant">Gasto Acumulado (€)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  required
+                  value={editCatAmount}
+                  onChange={(e) => setEditCatAmount(e.target.value)}
+                  className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none transition-colors"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="text-label-sm font-label-sm text-on-surface-variant">Selecciona un Icono</label>
+                <div className="grid grid-cols-4 gap-2 max-h-[120px] overflow-y-auto p-1.5 animate-fade-in">
+                  {PRESET_ICONS.map((icon) => (
+                    <button
+                      key={icon.name}
+                      type="button"
+                      onClick={() => setEditCatIcon(icon.name)}
+                      className={`p-2 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all ${
+                        editCatIcon === icon.name
+                          ? 'border-primary bg-primary/10 text-primary font-medium shadow-sm scale-[1.03]'
+                          : 'border-outline-variant/40 bg-surface hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[20px]">{icon.name}</span>
+                      <span className="text-[10px] truncate max-w-full font-medium">{icon.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm(`¿Estás seguro de que deseas eliminar la categoría "${editingCategory.name}" y su gasto acumulado?`)) {
+                      handleDelete(editingCategory.id);
+                      setEditingCategory(null);
+                    }
+                  }}
+                  className="flex-1 bg-error-container text-on-error-container border border-error/20 py-3.5 rounded-lg text-label-md font-bold hover:bg-error hover:text-white transition-colors cursor-pointer"
+                >
+                  Eliminar
+                </button>
+                <button
+                  type="submit"
+                  className="flex-[2] bg-primary text-on-primary py-3.5 rounded-lg text-label-md font-bold hover:bg-on-primary-fixed-variant transition-colors cursor-pointer"
+                >
+                  Guardar
+                </button>
+              </div>
             </form>
           </div>
         </div>

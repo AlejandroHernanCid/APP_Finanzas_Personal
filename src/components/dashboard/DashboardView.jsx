@@ -13,15 +13,19 @@ export default function DashboardView({
   savings,
   incomes,
   categories,
+  activeMonth,
+  setActiveMonth,
   onAddTransaction,
   onAddCategory,
+  onUpdateCategory,
+  onDeleteCategory,
   onUpdateBalance,
-  onUpdateIncome
+  onUpdateIncome,
+  onDeleteIncome
 }) {
-  const [activeMonth, setActiveMonth] = useState('AGOSTO');
 
   return (
-    <main className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pt-6 pb-stack-lg flex flex-col gap-stack-lg">
+    <main className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pt-6 pb-stack-lg flex flex-col gap-stack-lg animate-fade-in">
       {/* Círculo de Balance Bancario */}
       <BalanceCircle balance={balance} onUpdateBalance={onUpdateBalance} />
 
@@ -36,12 +40,17 @@ export default function DashboardView({
         {/* Columna Izquierda: Añadir Rápido e Ingresos */}
         <div className="lg:col-span-5 flex flex-col gap-stack-lg">
           <QuickAddForm onAddTransaction={onAddTransaction} categories={categories} />
-          <IncomeList incomes={incomes} onUpdateIncome={onUpdateIncome} />
+          <IncomeList incomes={incomes} onUpdateIncome={onUpdateIncome} onDeleteIncome={onDeleteIncome} />
         </div>
 
         {/* Columna Derecha: Gastos por Categoría */}
         <div className="lg:col-span-7">
-          <ExpenseCategories categories={categories} onAddCategory={onAddCategory} />
+          <ExpenseCategories 
+            categories={categories} 
+            onAddCategory={onAddCategory} 
+            onUpdateCategory={onUpdateCategory}
+            onDeleteCategory={onDeleteCategory}
+          />
         </div>
       </div>
     </main>

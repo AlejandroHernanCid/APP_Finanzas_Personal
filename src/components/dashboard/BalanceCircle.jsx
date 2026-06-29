@@ -53,16 +53,21 @@ export default function BalanceCircle({ balance = 580487.00, onUpdateBalance }) 
             </button>
           </form>
         ) : (
-          <div 
-            className="flex items-center gap-1 cursor-pointer group/balance z-10 py-1 px-3 rounded-lg hover:bg-surface-container-low transition-colors" 
-            onClick={() => setIsEditing(true)}
-            title="Haz clic para editar"
-          >
-            <span className="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-primary font-bold">
-              {formattedBalance}
-            </span>
-            <span className="material-symbols-outlined text-outline-variant group-hover/balance:text-primary transition-colors text-[18px] opacity-0 group-hover/balance:opacity-100">
-              edit
+          <div className="flex flex-col items-center">
+            <div 
+              className="flex items-center gap-1.5 cursor-pointer group/balance z-10 py-1 px-3 rounded-lg hover:bg-surface-container-low transition-colors" 
+              onClick={() => setIsEditing(true)}
+              title="Haz clic para editar"
+            >
+              <span className="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-primary font-bold">
+                {formattedBalance}
+              </span>
+              <span className="material-symbols-outlined text-outline/40 group-hover/balance:text-primary transition-colors text-[18px]">
+                edit
+              </span>
+            </div>
+            <span className="text-[10px] text-outline/50 flex items-center gap-0.5 mt-0.5 pointer-events-none select-none">
+              (Toca para editar)
             </span>
           </div>
         )}

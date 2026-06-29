@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function IncomeList({ incomes, onUpdateIncome }) {
+export default function IncomeList({ incomes, onUpdateIncome, onDeleteIncome }) {
   const [editingIncome, setEditingIncome] = useState(null);
   const [editName, setEditName] = useState('');
   const [editDescription, setEditDescription] = useState('');
@@ -60,8 +60,8 @@ export default function IncomeList({ incomes, onUpdateIncome }) {
                 <p className="text-label-sm font-label-sm text-on-surface-variant">{inc.description}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-body-md font-body-md text-primary font-medium">
+            <div className="flex items-center gap-1">
+              <span className="text-body-md font-body-md text-primary font-medium mr-2">
                 +{formatCurrency(inc.amount)}
               </span>
               <button
@@ -69,10 +69,24 @@ export default function IncomeList({ incomes, onUpdateIncome }) {
                   e.stopPropagation();
                   handleOpenEdit(inc);
                 }}
-                className="text-on-surface-variant hover:bg-surface-container-high p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                className="text-on-surface-variant hover:bg-surface-container-high p-1.5 rounded-full flex items-center justify-center cursor-pointer transition-colors"
                 title="Editar Ingreso"
               >
                 <span className="material-symbols-outlined text-[18px]">edit</span>
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (confirm(`¿Estás seguro de que deseas eliminar el ingreso "${inc.name}"?`)) {
+                    if (onDeleteIncome) {
+                      onDeleteIncome(inc.id);
+                    }
+                  }
+                }}
+                className="text-error hover:bg-error-container/20 p-1.5 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+                title="Eliminar Ingreso"
+              >
+                <span className="material-symbols-outlined text-[18px]">delete</span>
               </button>
             </div>
           </div>
@@ -126,12 +140,28 @@ export default function IncomeList({ incomes, onUpdateIncome }) {
                 />
               </div>
 
-              <button
-                type="submit"
-                className="mt-2 w-full bg-primary text-on-primary py-3 rounded-lg text-label-md font-bold hover:bg-on-primary-fixed-variant transition-colors"
-              >
-                Guardar Cambios
-              </button>
+              <div className="flex gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm(`¿Estás seguro de que deseas eliminar el ingreso "${editingIncome.name}"?`)) {
+                      if (onDeleteIncome) {
+                        onDeleteIncome(editingIncome.id);
+                      }
+                      setEditingIncome(null);
+                    }
+                  }}
+                  className="flex-1 bg-error-container text-on-error-container border border-error/20 py-3 rounded-lg text-label-md font-bold hover:bg-error hover:text-white transition-colors cursor-pointer"
+                >
+                  Eliminar
+                </button>
+                <button
+                  type="submit"
+                  className="flex-[2] bg-primary text-on-primary py-3 rounded-lg text-label-md font-bold hover:bg-on-primary-fixed-variant transition-colors cursor-pointer"
+                >
+                  Guardar
+                </button>
+              </div>
             </form>
           </div>
         </div>
