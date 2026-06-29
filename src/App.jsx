@@ -654,6 +654,7 @@ export default function App() {
             .eq('id', inc.id);
         }
       }
+      }
 
       await loadUserData(session.user.id, activeMonth);
     } catch (err) {
