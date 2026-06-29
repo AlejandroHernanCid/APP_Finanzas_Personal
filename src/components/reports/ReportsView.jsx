@@ -4,6 +4,7 @@ import KpiPanels from './KpiPanels';
 import IncomeSourcesSummary from './IncomeSourcesSummary';
 
 export default function ReportsView({
+  balance = 0,
   incomeSources,
   categories = [],
   savingsRate
@@ -18,7 +19,7 @@ export default function ReportsView({
       {/* Main content grid */}
       <main className="flex flex-col gap-gutter mt-4">
         {/* Gráfico Donut de Desglose de Gastos */}
-        <ExpensesDonutChart categories={categories} />
+        <ExpensesDonutChart categories={categories} balance={balance} />
 
 
         {/* Paneles de KPIs (Tasa de ahorro) */}

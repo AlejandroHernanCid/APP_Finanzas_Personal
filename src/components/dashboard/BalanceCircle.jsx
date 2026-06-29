@@ -1,9 +1,21 @@
 import React, { useState, useEffect } from 'react';
 
-export default function BalanceCircle({ balance = 0.00, onUpdateBalance }) {
+export default function BalanceCircle({ balance = 0.00, onUpdateBalance, income = 0.00, expenses = 0.00 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(balance.toString());
   const [showConfirm, setShowConfirm] = useState(false);
+
+  const netChange = income - expenses;
+  const prevBalance = balance - netChange;
+  let percentChange = 0;
+  if (prevBalance > 0) {
+    percentChange = (netChange / prevBalance) * 100;
+  } else if (prevBalance <= 0 && netChange > 0) {
+    percentChange = 100;
+  }
+
+  const isPositive = percentChange > 0;
+  const formattedPercent = Math.abs(percentChange).toFixed(1) + '%';
 
   useEffect(() => {
     setEditValue(balance.toString());
@@ -98,10 +110,23 @@ export default function BalanceCircle({ balance = 0.00, onUpdateBalance }) {
           </div>
         )}
 
-        <div className="mt-4 flex items-center gap-2 bg-surface-container-lowest px-4 py-1.5 rounded-full shadow-sm text-tertiary-container border border-surface-container-high z-10">
-          <span className="material-symbols-outlined text-[18px] text-primary">trending_up</span>
-          <span className="text-label-sm font-label-sm">+2.4% este mes</span>
-        </div>
+        {percentChange !== 0 ? (
+          <div className={`mt-4 flex items-center gap-2 bg-surface-container-lowest px-4 py-1.5 rounded-full shadow-sm border border-surface-container-high z-10 ${
+            isPositive ? 'text-primary' : 'text-error'
+          }`}>
+            <span className="material-symbols-outlined text-[18px]">
+              {isPositive ? 'trending_up' : 'trending_down'}
+            </span>
+            <span className="text-label-sm font-label-sm">
+              {isPositive ? '+' : '-'}{formattedPercent} este mes
+            </span>
+          </div>
+        ) : (
+          <div className="mt-4 flex items-center gap-2 bg-surface-container-lowest px-4 py-1.5 rounded-full shadow-sm text-outline border border-surface-container-high z-10">
+            <span className="material-symbols-outlined text-[18px]">trending_flat</span>
+            <span className="text-label-sm font-label-sm">Sin cambios este mes</span>
+          </div>
+        )}
       </div>
 
       {showConfirm && (

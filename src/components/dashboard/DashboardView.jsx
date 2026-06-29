@@ -27,8 +27,8 @@ export default function DashboardView({
 
   return (
     <main className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pt-6 pb-stack-lg flex flex-col gap-stack-lg animate-fade-in">
-      {/* Círculo de Balance Bancario */}
-      <BalanceCircle balance={balance} onUpdateBalance={onUpdateBalance} />
+      {/* Círculo de Saldo Bancario */}
+      <BalanceCircle balance={balance} onUpdateBalance={onUpdateBalance} income={income} expenses={expenses} />
 
       {/* Selector de Meses */}
       <MonthlyTabs activeMonth={activeMonth} setActiveMonth={setActiveMonth} />

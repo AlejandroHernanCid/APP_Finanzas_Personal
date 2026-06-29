@@ -80,8 +80,9 @@ export default function App() {
         .maybeSingle();
 
       if (globalErr) throw globalErr;
+      const currentBalance = globalData ? Number(globalData.balance) : 0.00;
       if (globalData) {
-        setBalance(Number(globalData.balance));
+        setBalance(currentBalance);
       } else {
         // En lugar de inicializar a 0 directamente, mostramos el prompt
         setInitialBalancePrompt(true);
@@ -105,7 +106,7 @@ export default function App() {
         name: c.name,
         amount: Number(c.amount),
         icon: c.icon,
-        percentage: totalExpenses > 0 ? Math.round((Number(c.amount) / totalExpenses) * 100) : 0
+        percentage: currentBalance > 0 ? Math.round((Number(c.amount) / currentBalance) * 100) : 0
       }));
       setCategories(formattedCats);
 
@@ -221,10 +222,9 @@ export default function App() {
           ];
         }
 
-        const totalAmt = updated.reduce((sum, c) => sum + c.amount, 0);
         return updated.map(c => ({
           ...c,
-          percentage: totalAmt > 0 ? Math.round((c.amount / totalAmt) * 100) : 0
+          percentage: newBalance > 0 ? Math.round((c.amount / newBalance) * 100) : 0
         }));
       });
 
@@ -511,7 +511,7 @@ export default function App() {
       setExpenses(totalExpenses);
       return updated.map(c => ({
         ...c,
-        percentage: totalExpenses > 0 ? Math.round((c.amount / totalExpenses) * 100) : 0
+        percentage: newBalance > 0 ? Math.round((c.amount / newBalance) * 100) : 0
       }));
     });
 
@@ -554,7 +554,7 @@ export default function App() {
       setExpenses(totalExpenses);
       return updated.map(c => ({
         ...c,
-        percentage: totalExpenses > 0 ? Math.round((c.amount / totalExpenses) * 100) : 0
+        percentage: newBalance > 0 ? Math.round((c.amount / newBalance) * 100) : 0
       }));
     });
 
@@ -647,6 +647,7 @@ export default function App() {
 
         {activeTab === 'reports' && (
           <ReportsView
+            balance={balance}
             incomeSources={incomes}
             categories={categories}
             savingsRate={savingsRate}
