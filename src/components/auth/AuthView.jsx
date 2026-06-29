@@ -22,7 +22,7 @@ export default function AuthView() {
           password,
         });
         if (error) throw error;
-        
+
         // Supabase behavior check: if email confirmation is enabled, they need to verify email
         if (data?.user && data?.session === null) {
           setSuccessMsg('¡Registro exitoso! Por favor, verifica tu correo electrónico para confirmar la cuenta.');
@@ -65,7 +65,7 @@ export default function AuthView() {
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary-container/10 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="w-full max-w-md bg-surface/80 dark:bg-inverse-surface/10 backdrop-blur-xl border border-surface-container-high dark:border-outline-variant/10 rounded-3xl p-8 shadow-2xl relative z-10 transition-all duration-300">
-        
+
         {/* Header Logo & Title */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 text-primary mb-4">
@@ -74,7 +74,7 @@ export default function AuthView() {
             </span>
           </div>
           <h1 className="text-headline-md font-headline-md text-on-surface font-black tracking-tight uppercase">
-            Financial Serenity
+            True Balance
           </h1>
           <p className="text-sm text-outline mt-1 font-medium">
             {isSignUp ? 'Crea tu cuenta gratis hoy mismo' : 'Inicia sesión para controlar tus finanzas'}

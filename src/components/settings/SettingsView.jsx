@@ -57,14 +57,12 @@ export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode
             </div>
             <button
               onClick={onToggleDarkMode}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${
-                isDarkMode ? 'bg-primary' : 'bg-outline-variant'
-              }`}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${isDarkMode ? 'bg-primary' : 'bg-outline-variant'
+                }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${
-                  isDarkMode ? 'translate-x-6' : 'translate-x-1'
-                }`}
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${isDarkMode ? 'translate-x-6' : 'translate-x-1'
+                  }`}
               />
             </button>
           </div>
@@ -93,7 +91,7 @@ export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode
 
         {/* Sección Acerca de */}
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high text-center">
-          <p className="text-xs text-outline font-medium">Financial Serenity v1.1.0 (Supabase Auth & Database)</p>
+          <p className="text-xs text-outline font-medium">True Balance v1.1.0 (Supabase Auth & Database)</p>
           <p className="text-[10px] text-outline-variant mt-1">Conectado a la base de datos en tiempo real de Supabase</p>
         </section>
       </div>

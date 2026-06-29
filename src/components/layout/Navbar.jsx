@@ -36,7 +36,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
           )}
           <div>
             <h1 className="text-headline-md font-headline-md font-bold text-primary dark:text-primary-fixed-dim tracking-tight leading-none">
-              Financial Serenity
+              True Balance
             </h1>
             {user && (
               <span className="text-[10px] text-outline font-medium block mt-0.5">
@@ -49,31 +49,28 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
         <nav className="flex gap-8 items-center relative">
           <button
             onClick={() => setActiveTab('home')}
-            className={`font-semibold transition-colors px-4 py-2 rounded-lg ${
-              activeTab === 'home'
-                ? 'text-primary bg-surface-container-low'
-                : 'text-on-surface-variant hover:bg-surface-container-low'
-            }`}
+            className={`font-semibold transition-colors px-4 py-2 rounded-lg ${activeTab === 'home'
+              ? 'text-primary bg-surface-container-low'
+              : 'text-on-surface-variant hover:bg-surface-container-low'
+              }`}
           >
             Inicio
           </button>
           <button
             onClick={() => setActiveTab('reports')}
-            className={`font-semibold transition-colors px-4 py-2 rounded-lg ${
-              activeTab === 'reports'
-                ? 'text-primary bg-surface-container-low'
-                : 'text-on-surface-variant hover:bg-surface-container-low'
-            }`}
+            className={`font-semibold transition-colors px-4 py-2 rounded-lg ${activeTab === 'reports'
+              ? 'text-primary bg-surface-container-low'
+              : 'text-on-surface-variant hover:bg-surface-container-low'
+              }`}
           >
             Informes
           </button>
           <button
             onClick={() => setActiveTab('settings')}
-            className={`font-semibold transition-colors px-4 py-2 rounded-lg ${
-              activeTab === 'settings'
-                ? 'text-primary bg-surface-container-low'
-                : 'text-on-surface-variant hover:bg-surface-container-low'
-            }`}
+            className={`font-semibold transition-colors px-4 py-2 rounded-lg ${activeTab === 'settings'
+              ? 'text-primary bg-surface-container-low'
+              : 'text-on-surface-variant hover:bg-surface-container-low'
+              }`}
           >
             Ajustes
           </button>
@@ -107,11 +104,10 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
                   {notifications.map(n => (
                     <div
                       key={n.id}
-                      className={`p-2.5 rounded-lg border text-xs transition-colors ${
-                        n.read
-                          ? 'bg-surface border-surface-container-high text-on-surface-variant'
-                          : 'bg-primary-fixed/20 border-primary-fixed-dim text-on-surface font-medium'
-                      }`}
+                      className={`p-2.5 rounded-lg border text-xs transition-colors ${n.read
+                        ? 'bg-surface border-surface-container-high text-on-surface-variant'
+                        : 'bg-primary-fixed/20 border-primary-fixed-dim text-on-surface font-medium'
+                        }`}
                     >
                       {n.text}
                     </div>
@@ -151,7 +147,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
             </div>
           )}
           <h1 className="text-headline-sm font-headline-sm font-bold text-primary dark:text-primary-fixed-dim">
-            Financial Serenity
+            True Balance
           </h1>
         </div>
 
@@ -185,11 +181,10 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
                 {notifications.map(n => (
                   <div
                     key={n.id}
-                    className={`p-2 rounded-lg border text-[11px] ${
-                      n.read
-                        ? 'bg-surface border-surface-container-high text-on-surface-variant'
-                        : 'bg-primary-fixed/20 border-primary-fixed-dim text-on-surface font-medium'
-                    }`}
+                    className={`p-2 rounded-lg border text-[11px] ${n.read
+                      ? 'bg-surface border-surface-container-high text-on-surface-variant'
+                      : 'bg-primary-fixed/20 border-primary-fixed-dim text-on-surface font-medium'
+                      }`}
                   >
                     {n.text}
                   </div>
@@ -204,11 +199,10 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
       <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 pb-safe bg-surface-container-lowest shadow-[0_-4px_20px_rgba(15,23,42,0.05)] rounded-t-2xl border-t border-outline-variant/20">
         <button
           onClick={() => setActiveTab('home')}
-          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${
-            activeTab === 'home'
-              ? 'bg-primary-container text-on-primary-container font-bold'
-              : 'text-on-surface-variant hover:bg-surface-container-high'
-          }`}
+          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${activeTab === 'home'
+            ? 'bg-primary-container text-on-primary-container font-bold'
+            : 'text-on-surface-variant hover:bg-surface-container-high'
+            }`}
         >
           <span
             className="material-symbols-outlined"
@@ -221,11 +215,10 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
 
         <button
           onClick={() => setActiveTab('reports')}
-          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${
-            activeTab === 'reports'
-              ? 'bg-primary-container text-on-primary-container font-bold'
-              : 'text-on-surface-variant hover:bg-surface-container-high'
-          }`}
+          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${activeTab === 'reports'
+            ? 'bg-primary-container text-on-primary-container font-bold'
+            : 'text-on-surface-variant hover:bg-surface-container-high'
+            }`}
         >
           <span
             className="material-symbols-outlined"
@@ -238,11 +231,10 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
 
         <button
           onClick={() => setActiveTab('settings')}
-          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${
-            activeTab === 'settings'
-              ? 'bg-primary-container text-on-primary-container font-bold'
-              : 'text-on-surface-variant hover:bg-surface-container-high'
-          }`}
+          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${activeTab === 'settings'
+            ? 'bg-primary-container text-on-primary-container font-bold'
+            : 'text-on-surface-variant hover:bg-surface-container-high'
+            }`}
         >
           <span
             className="material-symbols-outlined"
