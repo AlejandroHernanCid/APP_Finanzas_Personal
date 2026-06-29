@@ -49,6 +49,11 @@ export default function App() {
   const isPulling = useRef(false);
   const PULL_THRESHOLD = 80;
 
+  // Refs for tracking values inside stable event listeners
+  const pullDistanceRef = useRef(0);
+  const isRefreshingRef = useRef(false);
+  const handleRefreshRef = useRef(null);
+
   const handleRefresh = useCallback(async () => {
     if (!session?.user?.id) return;
     setIsRefreshing(true);
@@ -56,6 +61,11 @@ export default function App() {
     await fetchShares();
     setIsRefreshing(false);
   }, [session, activeMonth]);
+
+  // Sync refs with state/props
+  pullDistanceRef.current = pullDistance;
+  isRefreshingRef.current = isRefreshing;
+  handleRefreshRef.current = handleRefresh;
 
   useEffect(() => {
     const onTouchStart = (e) => {
@@ -69,18 +79,26 @@ export default function App() {
       if (!isPulling.current) return;
       const diff = e.touches[0].clientY - touchStartY.current;
       if (diff > 0 && window.scrollY === 0) {
-        setPullDistance(Math.min(diff * 0.5, 120));
+        const dist = Math.min(diff * 0.5, 120);
+        pullDistanceRef.current = dist;
+        setPullDistance(dist);
       } else {
         isPulling.current = false;
+        pullDistanceRef.current = 0;
         setPullDistance(0);
       }
     };
 
     const onTouchEnd = () => {
-      if (pullDistance >= PULL_THRESHOLD && !isRefreshing) {
-        handleRefresh();
+      if (isPulling.current) {
+        if (pullDistanceRef.current >= PULL_THRESHOLD && !isRefreshingRef.current) {
+          if (handleRefreshRef.current) {
+            handleRefreshRef.current();
+          }
+        }
       }
       isPulling.current = false;
+      pullDistanceRef.current = 0;
       setPullDistance(0);
     };
 
@@ -93,7 +111,7 @@ export default function App() {
       document.removeEventListener('touchmove', onTouchMove);
       document.removeEventListener('touchend', onTouchEnd);
     };
-  }, [pullDistance, isRefreshing, handleRefresh]);
+  }, []);
 
   // Subscribe to Auth Session changes
   useEffect(() => {
@@ -865,7 +883,14 @@ export default function App() {
       )}
 
       {/* Barra de Navegación común */}
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} user={session.user} onSignOut={handleSignOut} />
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        user={session.user}
+        onSignOut={handleSignOut}
+        onRefresh={handleRefresh}
+        isRefreshing={isRefreshing}
+      />
 
       {/* Renderizado Condicional de Vistas */}
       <div className="animate-fade-in">

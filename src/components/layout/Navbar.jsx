@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
+export default function Navbar({ activeTab, setActiveTab, user, onSignOut, onRefresh, isRefreshing }) {
 
 
   return (
@@ -62,6 +62,22 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
 
 
 
+          {/* Botón Actualizar */}
+          {onRefresh && (
+            <button
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className={`text-on-surface hover:bg-primary/10 hover:text-primary transition-all duration-300 p-2 rounded-full active:scale-95 relative flex items-center justify-center cursor-pointer disabled:opacity-50 ${
+                isRefreshing ? 'text-primary' : ''
+              }`}
+              title="Actualizar Datos"
+            >
+              <span className={`material-symbols-outlined block ${isRefreshing ? 'animate-spin' : ''}`}>
+                refresh
+              </span>
+            </button>
+          )}
+
           {/* Botón Cerrar Sesión */}
           {onSignOut && (
             <button
@@ -96,8 +112,20 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut }) {
           </h1>
         </div>
 
-
-
+        {onRefresh && (
+          <button
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            className={`text-on-surface hover:bg-primary/10 hover:text-primary transition-all duration-300 p-2 rounded-full active:scale-95 relative flex items-center justify-center cursor-pointer disabled:opacity-50 ${
+              isRefreshing ? 'text-primary' : ''
+            }`}
+            title="Actualizar Datos"
+          >
+            <span className={`material-symbols-outlined block text-[24px] ${isRefreshing ? 'animate-spin' : ''}`}>
+              refresh
+            </span>
+          </button>
+        )}
       </header>
 
       {/* BottomNavBar (Mobile) */}
