@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-export default function BalanceCircle({ balance = 580487.00, onUpdateBalance }) {
+export default function BalanceCircle({ balance = 0.00, onUpdateBalance }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(balance.toString());
 

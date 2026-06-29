@@ -85,9 +85,9 @@ export default function ExpenseCategories({ categories, onAddCategory, onUpdateC
     setEditingCategory(null);
   };
 
-  const handleDelete = (catId) => {
+  const handleDelete = (cat) => {
     if (onDeleteCategory) {
-      onDeleteCategory(catId);
+      onDeleteCategory(cat);
     }
   };
 
@@ -125,9 +125,7 @@ export default function ExpenseCategories({ categories, onAddCategory, onUpdateC
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (confirm(`¿Estás seguro de que deseas eliminar la categoría "${cat.name}" y su gasto acumulado?`)) {
-                      handleDelete(cat.id);
-                    }
+                    handleDelete(cat);
                   }}
                   className="text-error hover:bg-error-container/20 p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
                   title="Eliminar Categoría"
@@ -309,10 +307,8 @@ export default function ExpenseCategories({ categories, onAddCategory, onUpdateC
                 <button
                   type="button"
                   onClick={() => {
-                    if (confirm(`¿Estás seguro de que deseas eliminar la categoría "${editingCategory.name}" y su gasto acumulado?`)) {
-                      handleDelete(editingCategory.id);
-                      setEditingCategory(null);
-                    }
+                    handleDelete(editingCategory);
+                    setEditingCategory(null);
                   }}
                   className="flex-1 bg-error-container text-on-error-container border border-error/20 py-3.5 rounded-lg text-label-md font-bold hover:bg-error hover:text-white transition-colors cursor-pointer"
                 >

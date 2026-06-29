@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function SummaryCards({ income = 8450.00, expenses = 2134.50, savings = 6315.50 }) {
+export default function SummaryCards({ income = 0.00, expenses = 0.00, savings = 0.00 }) {
   const formatCurrency = (value) => {
     return new Intl.NumberFormat('es-ES', {
       style: 'currency',

@@ -21,7 +21,8 @@ export default function DashboardView({
   onDeleteCategory,
   onUpdateBalance,
   onUpdateIncome,
-  onDeleteIncome
+  onDeleteIncome,
+  onAddIncome
 }) {
 
   return (
@@ -40,7 +41,7 @@ export default function DashboardView({
         {/* Columna Izquierda: Añadir Rápido e Ingresos */}
         <div className="lg:col-span-5 flex flex-col gap-stack-lg">
           <QuickAddForm onAddTransaction={onAddTransaction} categories={categories} />
-          <IncomeList incomes={incomes} onUpdateIncome={onUpdateIncome} onDeleteIncome={onDeleteIncome} />
+          <IncomeList incomes={incomes} onUpdateIncome={onUpdateIncome} onDeleteIncome={onDeleteIncome} onAddIncome={onAddIncome} />
         </div>
 
         {/* Columna Derecha: Gastos por Categoría */}

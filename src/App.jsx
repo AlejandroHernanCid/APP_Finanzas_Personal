@@ -6,7 +6,7 @@ import SettingsView from './components/settings/SettingsView';
 import AuthView from './components/auth/AuthView';
 import { supabase } from './lib/supabaseClient';
 
-const INITIAL_BALANCE = 580487.00;
+const INITIAL_BALANCE = 0.00;
 const INITIAL_INCOME = 0.00;
 const INITIAL_EXPENSES = 0.00;
 
@@ -22,15 +22,23 @@ const INITIAL_INCOMES = [
   { name: 'Sueldo Aroa', description: 'Salario Mensual', amount: 0.00, icon: 'work' }
 ];
 
+const getCurrentMonthString = () => {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${yyyy}-${mm}`;
+};
+
 export default function App() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('home');
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState({ show: false, type: null, item: null });
 
   // Month management state
-  const [activeMonth, setActiveMonth] = useState('AGOSTO');
+  const [activeMonth, setActiveMonth] = useState(getCurrentMonthString());
   const [monthlyStats, setMonthlyStats] = useState([]);
 
   // Financial States
@@ -438,7 +446,11 @@ export default function App() {
     }
   };
 
-  const handleDeleteIncome = async (incomeId) => {
+  const handleDeleteIncomeRequest = (income) => {
+    setDeleteConfirm({ show: true, type: 'income', item: income });
+  };
+
+  const executeDeleteIncome = async (incomeId) => {
     if (!session?.user?.id) return;
     const target = incomes.find(inc => inc.id === incomeId);
     if (!target) return;
@@ -494,6 +506,37 @@ export default function App() {
     }
   };
 
+  // Handle adding new custom income
+  const handleAddIncome = async ({ name, description, amount = 0.00, icon }) => {
+    if (!session?.user?.id) return;
+    setIncomes(prev => [
+      ...prev,
+      {
+        id: Date.now(),
+        name,
+        description,
+        amount,
+        icon
+      }
+    ]);
+
+    try {
+      await supabase
+        .from('incomes')
+        .insert({
+          user_id: session.user.id,
+          name,
+          description,
+          amount,
+          icon,
+          month: activeMonth
+        });
+      await loadUserData(session.user.id, activeMonth);
+    } catch (err) {
+      console.error('Error adding income to Supabase:', err);
+    }
+  };
+
   const handleUpdateCategory = async (updatedCat) => {
     if (!session?.user?.id) return;
     const oldCat = categories.find(c => c.id === updatedCat.id);
@@ -535,7 +578,11 @@ export default function App() {
     }
   };
 
-  const handleDeleteCategory = async (catId) => {
+  const handleDeleteCategoryRequest = (category) => {
+    setDeleteConfirm({ show: true, type: 'category', item: category });
+  };
+
+  const executeDeleteCategory = async (catId) => {
     if (!session?.user?.id) return;
     const target = categories.find(c => c.id === catId);
     if (!target) return;
@@ -654,10 +701,11 @@ export default function App() {
             onAddTransaction={handleAddTransaction}
             onAddCategory={handleAddCategory}
             onUpdateCategory={handleUpdateCategory}
-            onDeleteCategory={handleDeleteCategory}
+            onDeleteCategory={handleDeleteCategoryRequest}
             onUpdateBalance={handleUpdateBalance}
             onUpdateIncome={handleUpdateIncome}
-            onDeleteIncome={handleDeleteIncome}
+            onDeleteIncome={handleDeleteIncomeRequest}
+            onAddIncome={handleAddIncome}
           />
         )}
 
@@ -717,7 +765,44 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Pop up de Confirmación de Borrado Premium */}
+      {deleteConfirm.show && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-surface-container-high dark:border-outline-variant/10">
+            <div className="flex items-center gap-3 text-error mb-4">
+              <span className="material-symbols-outlined text-[32px]">delete</span>
+              <h3 className="font-bold text-headline-sm text-on-surface">Confirmar Borrado</h3>
+            </div>
+            <p className="text-body-md text-on-surface-variant mb-6">
+              ¿Estás seguro de que deseas eliminar {deleteConfirm.type === 'income' ? 'el ingreso' : 'la categoría'} <strong>"{deleteConfirm.item?.name}"</strong>?
+              {deleteConfirm.type === 'category' && ' Se eliminará también todo su gasto acumulado.'}
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setDeleteConfirm({ show: false, type: null, item: null })}
+                className="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-label-md font-bold text-on-surface transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={async () => {
+                  const { type, item } = deleteConfirm;
+                  setDeleteConfirm({ show: false, type: null, item: null });
+                  if (type === 'income') {
+                    await executeDeleteIncome(item.id);
+                  } else {
+                    await executeDeleteCategory(item.id);
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-error hover:bg-error/90 text-white text-label-md font-bold transition-colors cursor-pointer shadow-sm shadow-error/15"
+              >
+                Sí, eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
