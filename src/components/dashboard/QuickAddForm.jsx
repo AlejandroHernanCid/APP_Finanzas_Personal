@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function QuickAddForm({ onAddTransaction, categories = [] }) {
+export default function QuickAddForm({ onAddTransaction, categories = [], incomes = [] }) {
   const [txType, setTxType] = useState('expense'); // 'expense' | 'income'
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
@@ -109,7 +109,7 @@ export default function QuickAddForm({ onAddTransaction, categories = [] }) {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-label-sm font-label-sm text-on-surface-variant">Categoría</label>
+          <label className="text-label-sm font-label-sm text-on-surface-variant">Categoría / Concepto</label>
           <div className="relative">
             <select
               value={category}
@@ -117,7 +117,7 @@ export default function QuickAddForm({ onAddTransaction, categories = [] }) {
               className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-4 pr-10 py-3 text-body-md font-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none appearance-none transition-colors"
             >
               <option value="" disabled>
-                Seleccionar categoría...
+                {txType === 'expense' ? 'Seleccionar categoría...' : 'Seleccionar concepto...'}
               </option>
               {txType === 'expense' ? (
                 <>
@@ -129,10 +129,11 @@ export default function QuickAddForm({ onAddTransaction, categories = [] }) {
                 </>
               ) : (
                 <>
-                  <option value="salary_alex">Sueldo Alex</option>
-                  <option value="salary_aroa">Sueldo Aroa</option>
-                  <option value="extra">Ingreso Extra</option>
-                  <option value="other">Otros</option>
+                  {incomes.map((inc) => (
+                    <option key={inc.id} value={inc.name}>
+                      {inc.name}
+                    </option>
+                  ))}
                 </>
               )}
             </select>

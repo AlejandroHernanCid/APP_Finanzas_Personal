@@ -40,7 +40,7 @@ export default function DashboardView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-stack-lg lg:gap-gutter">
         {/* Columna Izquierda: Añadir Rápido e Ingresos */}
         <div className="lg:col-span-5 flex flex-col gap-stack-lg">
-          <QuickAddForm onAddTransaction={onAddTransaction} categories={categories} />
+          <QuickAddForm onAddTransaction={onAddTransaction} categories={categories} incomes={incomes} />
           <IncomeList incomes={incomes} onUpdateIncome={onUpdateIncome} onDeleteIncome={onDeleteIncome} onAddIncome={onAddIncome} />
         </div>
 

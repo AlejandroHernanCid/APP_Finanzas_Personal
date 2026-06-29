@@ -257,26 +257,14 @@ export default function App() {
       setBalance(newBalance);
       setIncome(prev => prev + amount);
 
-      let targetIncomeName = '';
-      let targetDescription = 'Ingresos Extra';
+      const targetIncomeName = category;
+      let targetDescription = 'Ingresos';
       let icon = 'payments';
 
-      if (category === 'salary_alex') {
-        targetIncomeName = 'Sueldo Alex';
-        targetDescription = 'Salario Mensual';
-        icon = 'work';
-      } else if (category === 'salary_aroa') {
-        targetIncomeName = 'Sueldo Aroa';
-        targetDescription = 'Salario Mensual';
-        icon = 'work';
-      } else if (category === 'extra') {
-        targetIncomeName = 'Ingreso Extra';
-        targetDescription = 'Ingresos Adicionales';
-        icon = 'payments';
-      } else {
-        targetIncomeName = 'Otros Ingresos';
-        targetDescription = 'Otros Conceptos';
-        icon = 'payments';
+      const existingIncome = incomes.find(inc => inc.name === targetIncomeName);
+      if (existingIncome) {
+        targetDescription = existingIncome.description || 'Ingresos';
+        icon = existingIncome.icon || 'payments';
       }
 
       setIncomes(prevIncomes => {
