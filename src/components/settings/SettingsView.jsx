@@ -107,9 +107,9 @@ export default function SettingsView({
 
           {activeShare ? (
             <div className="p-4 bg-primary-container/20 border border-primary/20 rounded-xl mb-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-primary text-[28px]">people</span>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="flex items-center gap-3 flex-1">
+                  <span className="material-symbols-outlined text-primary text-[28px] shrink-0">people</span>
                   <div>
                     <h3 className="text-label-md font-bold text-on-surface">Cuenta compartida activa</h3>
                     <p className="text-xs text-on-surface-variant">
@@ -121,7 +121,7 @@ export default function SettingsView({
                 </div>
                 <button
                   onClick={() => setShowStopShareConfirm(true)}
-                  className="bg-error-container text-on-error-container hover:bg-error hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  className="bg-error-container text-on-error-container hover:bg-error hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap self-start sm:self-center"
                 >
                   Dejar de compartir
                 </button>
@@ -238,12 +238,6 @@ export default function SettingsView({
           </div>
         </section>
 
-        {/* Sección Acerca de */}
-        <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high text-center">
-          <p className="text-xs text-outline font-medium">True Balance v1.1.0 (Supabase Auth & Database)</p>
-          <p className="text-[10px] text-outline-variant mt-1">Conectado a la base de datos en tiempo real de Supabase</p>
-        </section>
-
         {/* Zona de peligro - Borrar cuenta */}
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-error/30">
           <h2 className="text-headline-sm font-headline-sm text-error mb-2 flex items-center gap-2">
@@ -259,6 +253,12 @@ export default function SettingsView({
           >
             Eliminar Cuenta Permanentemente
           </button>
+        </section>
+
+        {/* Sección Acerca de */}
+        <section className="text-center py-4">
+          <p className="text-xs text-outline font-medium">True Balance v1.1.0</p>
+          <p className="text-[10px] text-outline-variant mt-1">Conectado a la base de datos en tiempo real de Supabase</p>
         </section>
       </div>
 
