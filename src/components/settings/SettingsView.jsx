@@ -68,26 +68,6 @@ export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode
           </div>
         </section>
 
-        {/* Sección de Datos de la App */}
-        <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high">
-          <h2 className="text-headline-sm font-headline-sm text-on-surface mb-4 flex items-center gap-2">
-            <span className="material-symbols-outlined text-secondary-container">database</span>
-            Gestión de Datos
-          </h2>
-
-          <div className="flex items-center justify-between py-3">
-            <div>
-              <h3 className="text-label-md font-bold text-on-surface">Restablecer Datos</h3>
-              <p className="text-xs text-on-surface-variant">Vuelve a cargar los datos originales en la base de datos</p>
-            </div>
-            <button
-              onClick={onResetData}
-              className="bg-error-container text-on-error-container hover:bg-error hover:text-on-error border border-error/20 px-4 py-2 rounded-lg text-label-sm font-bold transition-all duration-200"
-            >
-              Restablecer
-            </button>
-          </div>
-        </section>
 
         {/* Sección Acerca de */}
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high text-center">
