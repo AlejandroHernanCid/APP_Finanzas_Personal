@@ -1,6 +1,48 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode, user, onSignOut }) {
+export default function SettingsView({
+  onResetData,
+  isDarkMode,
+  onToggleDarkMode,
+  user,
+  onSignOut,
+  shares = { sent: [], received: [] },
+  onInvitePartner,
+  onAcceptShare,
+  onDeleteShare
+}) {
+  const [partnerEmail, setPartnerEmail] = useState('');
+  const [inviteError, setInviteError] = useState('');
+  const [inviteSuccess, setInviteSuccess] = useState(false);
+
+  const handleInviteSubmit = async (e) => {
+    e.preventDefault();
+    if (!partnerEmail) return;
+    setInviteError('');
+    setInviteSuccess(false);
+
+    if (partnerEmail.toLowerCase() === user.email.toLowerCase()) {
+      setInviteError('No puedes invitarte a ti mismo.');
+      return;
+    }
+
+    const res = await onInvitePartner(partnerEmail);
+    if (res.success) {
+      setInviteSuccess(true);
+      setPartnerEmail('');
+    } else {
+      setInviteError('Error al enviar la invitación. Asegúrate de que el correo sea válido o no esté invitado ya.');
+    }
+  };
+
+  // Check if sharing is active
+  const activeShare = 
+    shares.sent.find(s => s.status === 'accepted') || 
+    shares.received.find(s => s.status === 'accepted');
+
+  const pendingSent = shares.sent.filter(s => s.status === 'pending');
+  const pendingReceived = shares.received.filter(s => s.status === 'pending');
+
   return (
     <div className="w-full max-w-2xl mx-auto px-container-padding-mobile md:px-container-padding-desktop py-8 pb-24">
       <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-6 uppercase tracking-tight font-black">
@@ -43,6 +85,124 @@ export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode
           </section>
         )}
 
+        {/* Compartir Cuenta (Parejas) */}
+        <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high">
+          <h2 className="text-headline-sm font-headline-sm text-on-surface mb-4 flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary">favorite</span>
+            Compartir Cuenta (Parejas)
+          </h2>
+          <p className="text-xs text-on-surface-variant mb-4">
+            Comparte tus gastos e ingresos en tiempo real. Al aceptar una invitación, ambas cuentas verán y editarán los mismos datos.
+          </p>
+
+          {activeShare ? (
+            <div className="p-4 bg-primary-container/20 border border-primary/20 rounded-xl mb-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-primary text-[28px]">people</span>
+                  <div>
+                    <h3 className="text-label-md font-bold text-on-surface">Cuenta compartida activa</h3>
+                    <p className="text-xs text-on-surface-variant">
+                      {activeShare.owner_id === user.id 
+                        ? `Compartiendo con: ${activeShare.partner_email}`
+                        : `Conectado a la cuenta de: ${activeShare.partner_email === user.email ? 'Dueño' : activeShare.partner_email}`}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => onDeleteShare(activeShare.id)}
+                  className="bg-error-container text-on-error-container hover:bg-error hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Dejar de compartir
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {/* Formulario de invitación */}
+              <form onSubmit={handleInviteSubmit} className="flex flex-col gap-2">
+                <label className="text-label-sm font-label-sm text-on-surface-variant">Invitar a tu pareja (Correo)</label>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    required
+                    placeholder="pareja@ejemplo.com"
+                    value={partnerEmail}
+                    onChange={(e) => setPartnerEmail(e.target.value)}
+                    className="flex-1 bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-md text-on-surface focus:border-primary outline-none transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    className="bg-primary text-on-primary hover:bg-on-primary-fixed-variant px-4 py-2 rounded-lg text-label-sm font-bold transition-all cursor-pointer"
+                  >
+                    Enviar Invitación
+                  </button>
+                </div>
+                {inviteError && (
+                  <p className="text-xs text-error mt-1">{inviteError}</p>
+                )}
+                {inviteSuccess && (
+                  <p className="text-xs text-primary mt-1 font-medium">¡Invitación enviada correctamente!</p>
+                )}
+              </form>
+
+              {/* Invitaciones Recibidas (Pendientes) */}
+              {pendingReceived.length > 0 && (
+                <div className="mt-2 border-t border-outline-variant/20 pt-4">
+                  <h3 className="text-label-md font-bold text-on-surface mb-2">Invitaciones recibidas</h3>
+                  <div className="flex flex-col gap-2">
+                    {pendingReceived.map(inv => (
+                      <div key={inv.id} className="flex justify-between items-center p-3 bg-surface-container rounded-lg border border-surface-container-high">
+                        <div className="flex items-center gap-2">
+                          <span className="material-symbols-outlined text-primary text-[20px]">mail</span>
+                          <span className="text-xs text-on-surface font-medium">Invitación para compartir cuenta</span>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => onAcceptShare(inv.id)}
+                            className="bg-primary text-on-primary hover:bg-on-primary-fixed-variant px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            Aceptar
+                          </button>
+                          <button
+                            onClick={() => onDeleteShare(inv.id)}
+                            className="bg-surface-container-high text-on-surface hover:bg-surface-container-highest px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            Rechazar
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Invitaciones Enviadas (Pendientes) */}
+              {pendingSent.length > 0 && (
+                <div className="mt-2 border-t border-outline-variant/20 pt-4">
+                  <h3 className="text-label-md font-bold text-on-surface mb-2">Invitaciones enviadas pendientes</h3>
+                  <div className="flex flex-col gap-2">
+                    {pendingSent.map(inv => (
+                      <div key={inv.id} className="flex justify-between items-center p-3 bg-surface-container rounded-lg border border-surface-container-high">
+                        <div className="flex flex-col">
+                          <span className="text-xs text-on-surface font-medium">{inv.partner_email}</span>
+                          <span className="text-[10px] text-outline">Esperando respuesta...</span>
+                        </div>
+                        <button
+                          onClick={() => onDeleteShare(inv.id)}
+                          className="bg-surface-container-high text-on-surface hover:bg-error hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
         {/* Sección de Preferencias de UI */}
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high">
           <h2 className="text-headline-sm font-headline-sm text-on-surface mb-4 flex items-center gap-2">
@@ -67,7 +227,6 @@ export default function SettingsView({ onResetData, isDarkMode, onToggleDarkMode
             </button>
           </div>
         </section>
-
 
         {/* Sección Acerca de */}
         <section className="bg-surface ambient-shadow rounded-xl p-5 border border-surface-container-high text-center">

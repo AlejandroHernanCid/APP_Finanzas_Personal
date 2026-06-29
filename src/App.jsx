@@ -37,6 +37,10 @@ export default function App() {
   const [expenses, setExpenses] = useState(0.00);
   const [categories, setCategories] = useState([]);
   const [incomes, setIncomes] = useState([]);
+  
+  // Shared accounts state
+  const [effectiveUserId, setEffectiveUserId] = useState(null);
+  const [shares, setShares] = useState({ sent: [], received: [] });
 
   // Subscribe to Auth Session changes
   useEffect(() => {
@@ -68,31 +72,54 @@ export default function App() {
   useEffect(() => {
     if (!session?.user?.id) return;
     loadUserData(session.user.id, activeMonth);
+    fetchShares();
   }, [session, activeMonth]);
+
+  const fetchShares = async () => {
+    if (!session?.user?.id) return;
+    try {
+      const { data, error } = await supabase
+        .from('household_shares')
+        .select('*');
+      if (error) throw error;
+      
+      const sent = data.filter(s => s.owner_id === session.user.id);
+      const received = data.filter(s => 
+        s.partner_id === session.user.id || 
+        s.partner_email.toLowerCase() === session.user.email.toLowerCase()
+      );
+      
+      setShares({ sent, received });
+    } catch (err) {
+      console.error('Error fetching shares:', err);
+    }
+  };
 
   const loadUserData = async (userId, month) => {
     try {
-      // 1. Fetch balance from globals table
+      // 1. Fetch balance from globals table (RLS allows only the row of the effective owner)
       const { data: globalData, error: globalErr } = await supabase
         .from('globals')
-        .select('balance')
-        .eq('user_id', userId)
+        .select('balance, user_id')
         .maybeSingle();
 
       if (globalErr) throw globalErr;
-      const currentBalance = globalData ? Number(globalData.balance) : 0.00;
+      
+      let effectiveId = userId;
       if (globalData) {
-        setBalance(currentBalance);
+        setBalance(Number(globalData.balance));
+        effectiveId = globalData.user_id;
       } else {
         // En lugar de inicializar a 0 directamente, mostramos el prompt
         setInitialBalancePrompt(true);
       }
+      setEffectiveUserId(effectiveId);
 
       // 2. Fetch incomes for this specific month
       let { data: incData, error: incErr } = await supabase
         .from('incomes')
         .select('*')
-        .eq('user_id', userId)
+        .eq('user_id', effectiveId)
         .eq('month', month)
         .order('id', { ascending: true });
 
@@ -114,7 +141,7 @@ export default function App() {
       let { data: catData, error: catErr } = await supabase
         .from('categories')
         .select('*')
-        .eq('user_id', userId)
+        .eq('user_id', effectiveId)
         .eq('month', month)
         .order('id', { ascending: true });
 
@@ -133,8 +160,8 @@ export default function App() {
       setCategories(formattedCats);
 
       // 4. Fetch all categories and incomes for all months to build monthlyStats dynamically
-      const { data: allCats } = await supabase.from('categories').select('month, amount').eq('user_id', userId);
-      const { data: allIncs } = await supabase.from('incomes').select('month, amount').eq('user_id', userId);
+      const { data: allCats } = await supabase.from('categories').select('month, amount').eq('user_id', effectiveId);
+      const { data: allIncs } = await supabase.from('incomes').select('month, amount').eq('user_id', effectiveId);
 
       const monthsList = ['JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE'];
       const stats = monthsList.map(m => {
@@ -233,12 +260,12 @@ export default function App() {
         await supabase
           .from('globals')
           .update({ balance: newBalance })
-          .eq('user_id', userId);
+          .eq('user_id', effectiveUserId);
 
         const { data: catData } = await supabase
           .from('categories')
           .select('*')
-          .eq('user_id', userId)
+          .eq('user_id', effectiveUserId)
           .eq('name', matchedCategoryName)
           .eq('month', activeMonth)
           .maybeSingle();
@@ -257,14 +284,14 @@ export default function App() {
           await supabase
             .from('categories')
             .insert({
-              user_id: userId,
+              user_id: effectiveUserId,
               name: matchedCategoryName,
               amount: amount,
               icon: defaultIcons[matchedCategoryName] || 'payments',
               month: activeMonth
             });
         }
-        await loadUserData(userId, activeMonth);
+        await loadUserData(session.user.id, activeMonth);
       } catch (err) {
         console.error('Error syncing transaction with Supabase:', err);
       }
@@ -312,12 +339,12 @@ export default function App() {
         await supabase
           .from('globals')
           .update({ balance: newBalance })
-          .eq('user_id', userId);
+          .eq('user_id', effectiveUserId);
 
         const { data: incData } = await supabase
           .from('incomes')
           .select('*')
-          .eq('user_id', userId)
+          .eq('user_id', effectiveUserId)
           .eq('name', targetIncomeName)
           .eq('month', activeMonth)
           .maybeSingle();
@@ -331,7 +358,7 @@ export default function App() {
           await supabase
             .from('incomes')
             .insert({
-              user_id: userId,
+              user_id: effectiveUserId,
               name: targetIncomeName,
               description: targetDescription,
               amount: amount,
@@ -339,7 +366,7 @@ export default function App() {
               month: activeMonth
             });
         }
-        await loadUserData(userId, activeMonth);
+        await loadUserData(session.user.id, activeMonth);
       } catch (err) {
         console.error('Error syncing income with Supabase:', err);
       }
@@ -353,7 +380,7 @@ export default function App() {
       await supabase
         .from('globals')
         .update({ balance: newBalance })
-        .eq('user_id', session.user.id);
+        .eq('user_id', effectiveUserId);
       await loadUserData(session.user.id, activeMonth);
     } catch (err) {
       console.error('Error updating balance in Supabase:', err);
@@ -388,7 +415,7 @@ export default function App() {
       await supabase
         .from('globals')
         .update({ balance: newBalance })
-        .eq('user_id', session.user.id);
+        .eq('user_id', effectiveUserId);
 
       await loadUserData(session.user.id, activeMonth);
     } catch (err) {
@@ -416,7 +443,7 @@ export default function App() {
 
     try {
       await supabase.from('incomes').delete().eq('id', incomeId);
-      await supabase.from('globals').update({ balance: newBalance }).eq('user_id', session.user.id);
+      await supabase.from('globals').update({ balance: newBalance }).eq('user_id', effectiveUserId);
       await loadUserData(session.user.id, activeMonth);
     } catch (err) {
       console.error('Error deleting income from Supabase:', err);
@@ -444,7 +471,7 @@ export default function App() {
       await supabase
         .from('categories')
         .insert({
-          user_id: session.user.id,
+          user_id: effectiveUserId,
           name,
           amount: 0,
           icon,
@@ -477,12 +504,12 @@ export default function App() {
       await supabase
         .from('globals')
         .update({ balance: newBalance })
-        .eq('user_id', session.user.id);
+        .eq('user_id', effectiveUserId);
 
       await supabase
         .from('incomes')
         .insert({
-          user_id: session.user.id,
+          user_id: effectiveUserId,
           name,
           description,
           amount,
@@ -528,7 +555,7 @@ export default function App() {
       await supabase
         .from('globals')
         .update({ balance: newBalance })
-        .eq('user_id', session.user.id);
+        .eq('user_id', effectiveUserId);
 
       await loadUserData(session.user.id, activeMonth);
     } catch (err) {
@@ -560,7 +587,7 @@ export default function App() {
 
     try {
       await supabase.from('categories').delete().eq('id', catId);
-      await supabase.from('globals').update({ balance: newBalance }).eq('user_id', session.user.id);
+      await supabase.from('globals').update({ balance: newBalance }).eq('user_id', effectiveUserId);
       await loadUserData(session.user.id, activeMonth);
     } catch (err) {
       console.error('Error deleting category from Supabase:', err);
@@ -570,22 +597,78 @@ export default function App() {
   // Reset data in Supabase for user
   const handleResetData = async () => {
     if (!session?.user?.id) return;
-    const userId = session.user.id;
 
     try {
       // 1. Reset balance
-      await supabase.from('globals').update({ balance: 0.00 }).eq('user_id', userId);
+      await supabase.from('globals').update({ balance: 0.00 }).eq('user_id', effectiveUserId);
       
       // 2. Delete existing categories for active month
-      await supabase.from('categories').delete().eq('user_id', userId).eq('month', activeMonth);
+      await supabase.from('categories').delete().eq('user_id', effectiveUserId).eq('month', activeMonth);
 
       // 3. Delete existing incomes for active month
-      await supabase.from('incomes').delete().eq('user_id', userId).eq('month', activeMonth);
+      await supabase.from('incomes').delete().eq('user_id', effectiveUserId).eq('month', activeMonth);
 
       // Reload local state
-      await loadUserData(userId, activeMonth);
+      await loadUserData(session.user.id, activeMonth);
     } catch (err) {
       console.error('Error resetting database data:', err);
+    }
+  };
+
+  const handleInvitePartner = async (partnerEmail) => {
+    if (!session?.user?.id) return;
+    try {
+      const { data, error } = await supabase
+        .from('household_shares')
+        .insert({
+          owner_id: session.user.id,
+          partner_email: partnerEmail.trim().toLowerCase(),
+          status: 'pending'
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      await fetchShares();
+      return { success: true };
+    } catch (err) {
+      console.error('Error inviting partner:', err);
+      return { success: false, error: err.message };
+    }
+  };
+
+  const handleAcceptShare = async (shareId) => {
+    if (!session?.user?.id) return;
+    try {
+      const { error } = await supabase
+        .from('household_shares')
+        .update({
+          partner_id: session.user.id,
+          status: 'accepted'
+        })
+        .eq('id', shareId);
+
+      if (error) throw error;
+      await fetchShares();
+      await loadUserData(session.user.id, activeMonth);
+    } catch (err) {
+      console.error('Error accepting share:', err);
+    }
+  };
+
+  const handleDeleteShare = async (shareId) => {
+    if (!session?.user?.id) return;
+    try {
+      const { error } = await supabase
+        .from('household_shares')
+        .delete()
+        .eq('id', shareId);
+
+      if (error) throw error;
+      await fetchShares();
+      await loadUserData(session.user.id, activeMonth);
+    } catch (err) {
+      console.error('Error deleting share:', err);
     }
   };
 
@@ -661,6 +744,10 @@ export default function App() {
             onToggleDarkMode={toggleDarkMode}
             user={session.user}
             onSignOut={handleSignOut}
+            shares={shares}
+            onInvitePartner={handleInvitePartner}
+            onAcceptShare={handleAcceptShare}
+            onDeleteShare={handleDeleteShare}
           />
         )}
       </div>
