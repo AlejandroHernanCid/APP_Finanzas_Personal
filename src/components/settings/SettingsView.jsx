@@ -16,8 +16,10 @@ export default function SettingsView({
   const [inviteError, setInviteError] = useState('');
   const [inviteSuccess, setInviteSuccess] = useState(false);
   const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
+  const [showStopShareConfirm, setShowStopShareConfirm] = useState(false);
+  const [showInviteConfirm, setShowInviteConfirm] = useState(false);
 
-  const handleInviteSubmit = async (e) => {
+  const handleInviteSubmit = (e) => {
     e.preventDefault();
     if (!partnerEmail) return;
     setInviteError('');
@@ -28,6 +30,12 @@ export default function SettingsView({
       return;
     }
 
+    // Show confirmation popup instead of sending directly
+    setShowInviteConfirm(true);
+  };
+
+  const confirmInvite = async () => {
+    setShowInviteConfirm(false);
     const res = await onInvitePartner(partnerEmail);
     if (res.success) {
       setInviteSuccess(true);
@@ -112,7 +120,7 @@ export default function SettingsView({
                   </div>
                 </div>
                 <button
-                  onClick={() => onDeleteShare(activeShare.id)}
+                  onClick={() => setShowStopShareConfirm(true)}
                   className="bg-error-container text-on-error-container hover:bg-error hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                 >
                   Dejar de compartir
@@ -287,6 +295,73 @@ export default function SettingsView({
                 className="px-4 py-2 rounded-lg bg-error text-white hover:bg-error/80 text-label-md font-bold transition-colors cursor-pointer"
               >
                 Sí, Eliminar Todo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup de confirmación de dejar de compartir */}
+      {showStopShareConfirm && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-surface-container-high">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="material-symbols-outlined text-[32px] text-error">group_remove</span>
+              <h3 className="font-bold text-headline-sm text-on-surface">Dejar de Compartir</h3>
+            </div>
+            <p className="text-body-md text-on-surface-variant mb-6">
+              ¿Estás seguro de que quieres dejar de compartir la cuenta? Cada usuario volverá a ver únicamente sus propios datos.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setShowStopShareConfirm(false)}
+                className="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-label-md font-bold text-on-surface transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={() => {
+                  setShowStopShareConfirm(false);
+                  onDeleteShare(activeShare.id);
+                }}
+                className="px-4 py-2 rounded-lg bg-error text-white hover:bg-error/80 text-label-md font-bold transition-colors cursor-pointer"
+              >
+                Sí, Dejar de Compartir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup de confirmación de correo de invitación */}
+      {showInviteConfirm && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-surface-container-high">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="material-symbols-outlined text-[32px] text-primary">mail</span>
+              <h3 className="font-bold text-headline-sm text-on-surface">Confirmar Invitación</h3>
+            </div>
+            <p className="text-body-md text-on-surface-variant mb-2">
+              Vas a enviar una invitación para compartir tu cuenta al siguiente correo:
+            </p>
+            <p className="text-body-lg font-bold text-on-surface bg-surface-container rounded-lg px-4 py-3 mb-6 text-center break-all">
+              {partnerEmail}
+            </p>
+            <p className="text-body-sm text-on-surface-variant mb-6">
+              ¿Es correcto este correo electrónico?
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setShowInviteConfirm(false)}
+                className="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-label-md font-bold text-on-surface transition-colors cursor-pointer"
+              >
+                Corregir
+              </button>
+              <button
+                onClick={confirmInvite}
+                className="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-on-primary-fixed-variant text-label-md font-bold transition-colors cursor-pointer"
+              >
+                Sí, Enviar
               </button>
             </div>
           </div>
