@@ -22,7 +22,9 @@ export default function DashboardView({
   onUpdateBalance,
   onUpdateIncome,
   onDeleteIncome,
-  onAddIncome
+  onAddIncome,
+  transactions = [],
+  onDeleteTransactionItem
 }) {
 
   return (
@@ -51,6 +53,8 @@ export default function DashboardView({
             onAddCategory={onAddCategory} 
             onUpdateCategory={onUpdateCategory}
             onDeleteCategory={onDeleteCategory}
+            transactions={transactions}
+            onDeleteTransactionItem={onDeleteTransactionItem}
           />
         </div>
       </div>

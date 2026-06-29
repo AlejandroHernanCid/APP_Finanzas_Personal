@@ -37,6 +37,7 @@ export default function App() {
   const [expenses, setExpenses] = useState(0.00);
   const [categories, setCategories] = useState([]);
   const [incomes, setIncomes] = useState([]);
+  const [transactions, setTransactions] = useState([]);
   
   // Shared accounts state
   const [effectiveUserId, setEffectiveUserId] = useState(null);
@@ -329,6 +330,18 @@ export default function App() {
       });
       setMonthlyStats(stats);
 
+      // 5. Fetch transactions for the current month
+      const { data: txData, error: txErr } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('user_id', effectiveId)
+        .eq('month', month)
+        .order('created_at', { ascending: false });
+
+      if (!txErr) {
+        setTransactions(txData || []);
+      }
+
     } catch (error) {
       console.warn('Could not sync user data with Supabase tables.', error);
     }
@@ -447,6 +460,19 @@ export default function App() {
               month: activeMonth
             });
         }
+
+        // Log the transaction
+        await supabase
+          .from('transactions')
+          .insert({
+            user_id: effectiveUserId,
+            category_name: matchedCategoryName,
+            amount: amount,
+            description: 'Gasto registrado',
+            month: activeMonth,
+            type: 'expense'
+          });
+
         await loadUserData(session.user.id, activeMonth);
       } catch (err) {
         console.error('Error syncing transaction with Supabase:', err);
@@ -522,10 +548,91 @@ export default function App() {
               month: activeMonth
             });
         }
+
+        // Log the transaction
+        await supabase
+          .from('transactions')
+          .insert({
+            user_id: effectiveUserId,
+            category_name: targetIncomeName,
+            amount: amount,
+            description: targetDescription || 'Ingreso registrado',
+            month: activeMonth,
+            type: 'income'
+          });
+
         await loadUserData(session.user.id, activeMonth);
       } catch (err) {
         console.error('Error syncing income with Supabase:', err);
       }
+    }
+  };
+
+  const handleDeleteTransactionItem = async (txId) => {
+    if (!session?.user?.id) return;
+    try {
+      const { data: tx, error: fetchErr } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('id', txId)
+        .single();
+      if (fetchErr || !tx) return;
+
+      const { error: delErr } = await supabase
+        .from('transactions')
+        .delete()
+        .eq('id', txId);
+      if (delErr) throw delErr;
+
+      if (tx.type === 'expense') {
+        const newBalance = balance + Number(tx.amount);
+        await supabase
+          .from('globals')
+          .update({ balance: newBalance })
+          .eq('user_id', effectiveUserId);
+
+        const { data: cat } = await supabase
+          .from('categories')
+          .select('*')
+          .eq('user_id', effectiveUserId)
+          .eq('name', tx.category_name)
+          .eq('month', activeMonth)
+          .maybeSingle();
+
+        if (cat) {
+          const newAmount = Math.max(0, Number(cat.amount) - Number(tx.amount));
+          await supabase
+            .from('categories')
+            .update({ amount: newAmount })
+            .eq('id', cat.id);
+        }
+      } else {
+        const newBalance = Math.max(0, balance - Number(tx.amount));
+        await supabase
+          .from('globals')
+          .update({ balance: newBalance })
+          .eq('user_id', effectiveUserId);
+
+        const { data: inc } = await supabase
+          .from('incomes')
+          .select('*')
+          .eq('user_id', effectiveUserId)
+          .eq('name', tx.category_name)
+          .eq('month', activeMonth)
+          .maybeSingle();
+
+        if (inc) {
+          const newAmount = Math.max(0, Number(inc.amount) - Number(tx.amount));
+          await supabase
+            .from('incomes')
+            .update({ amount: newAmount })
+            .eq('id', inc.id);
+        }
+      }
+
+      await loadUserData(session.user.id, activeMonth);
+    } catch (err) {
+      console.error('Error deleting transaction item:', err);
     }
   };
 
@@ -873,12 +980,24 @@ export default function App() {
       {/* Pull-to-refresh indicator */}
       {(pullDistance > 0 || isRefreshing) && (
         <div
-          className="fixed top-0 left-0 right-0 z-[60] flex justify-center items-center transition-all duration-200"
-          style={{ height: isRefreshing ? '48px' : `${pullDistance}px` }}
+          className="fixed top-0 left-0 right-0 z-[60] flex justify-center pointer-events-none transition-all duration-150"
+          style={{
+            transform: isRefreshing
+              ? 'translateY(32px)'
+              : `translateY(${Math.min(pullDistance * 0.8, 80)}px)`,
+            opacity: isRefreshing ? 1 : Math.min(pullDistance / PULL_THRESHOLD, 1)
+          }}
         >
-          <div className={`w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full ${isRefreshing ? 'animate-spin' : ''}`}
-            style={{ opacity: Math.min(pullDistance / PULL_THRESHOLD, 1), transform: `rotate(${pullDistance * 3}deg)` }}
-          />
+          <div className="w-11 h-11 bg-surface dark:bg-surface-container rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.15)] border border-outline-variant/15 flex items-center justify-center text-primary">
+            <span
+              className={`material-symbols-outlined text-[24px] ${isRefreshing ? 'animate-spin' : ''}`}
+              style={{
+                transform: isRefreshing ? 'none' : `rotate(${pullDistance * 4}deg)`
+              }}
+            >
+              refresh
+            </span>
+          </div>
         </div>
       )}
 
@@ -893,7 +1012,7 @@ export default function App() {
       />
 
       {/* Renderizado Condicional de Vistas */}
-      <div className="animate-fade-in">
+      <div key={activeTab} className="animate-tab-switch">
         {activeTab === 'home' && (
           <DashboardView
             balance={balance}
@@ -912,6 +1031,8 @@ export default function App() {
             onUpdateIncome={handleUpdateIncome}
             onDeleteIncome={handleDeleteIncomeRequest}
             onAddIncome={handleAddIncome}
+            transactions={transactions}
+            onDeleteTransactionItem={handleDeleteTransactionItem}
           />
         )}
 

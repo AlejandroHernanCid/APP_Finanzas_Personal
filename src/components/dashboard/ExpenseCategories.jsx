@@ -19,7 +19,14 @@ const PRESET_ICONS = [
   { name: 'live_tv', label: 'Streaming' }
 ];
 
-export default function ExpenseCategories({ categories, onAddCategory, onUpdateCategory, onDeleteCategory }) {
+export default function ExpenseCategories({ 
+  categories, 
+  onAddCategory, 
+  onUpdateCategory, 
+  onDeleteCategory,
+  transactions = [],
+  onDeleteTransactionItem
+}) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [newCatIcon, setNewCatIcon] = useState('shopping_bag');
@@ -29,7 +36,20 @@ export default function ExpenseCategories({ categories, onAddCategory, onUpdateC
   const [editCatIcon, setEditCatIcon] = useState('shopping_bag');
   const [editCatAmount, setEditCatAmount] = useState('');
 
+  const [selectedBreakdownCategory, setSelectedBreakdownCategory] = useState(null);
+
   const items = categories || [];
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return new Intl.DateTimeFormat('es-ES', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date);
+  };
 
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('es-ES', {
@@ -97,6 +117,7 @@ export default function ExpenseCategories({ categories, onAddCategory, onUpdateC
         {items.map((cat) => (
           <div
             key={cat.id}
+            onClick={() => setSelectedBreakdownCategory(cat)}
             className="p-4 rounded-xl border border-surface-container-high bg-surface hover:shadow-md transition-all cursor-pointer relative overflow-hidden group"
           >
             <div className="absolute inset-0 bg-secondary-container opacity-0 group-hover:opacity-[0.03] transition-opacity pointer-events-none"></div>
@@ -315,6 +336,107 @@ export default function ExpenseCategories({ categories, onAddCategory, onUpdateC
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal para ver desglose de gastos de la categoría */}
+      {selectedBreakdownCategory && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 shadow-2xl border border-surface-container-high max-h-[85vh] flex flex-col animate-fade-in">
+            
+            {/* Header del modal */}
+            <div className="flex justify-between items-center pb-4 border-b border-surface-container-high">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+                  <span className="material-symbols-outlined">{selectedBreakdownCategory.icon || 'payments'}</span>
+                </div>
+                <div>
+                  <h3 className="font-bold text-headline-sm text-on-surface">
+                    {selectedBreakdownCategory.name}
+                  </h3>
+                  <p className="text-xs text-on-surface-variant">Desglose de gastos del mes</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedBreakdownCategory(null)}
+                className="text-on-surface-variant hover:bg-surface-container-low p-1.5 rounded-full transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            {/* Total acumulado */}
+            <div className="my-4 p-4 bg-surface-container-low rounded-xl border border-surface-container-high flex justify-between items-center">
+              <span className="text-label-md font-bold text-on-surface-variant">Total gastado</span>
+              <span className="text-headline-md font-bold text-primary">
+                {formatCurrency(selectedBreakdownCategory.amount)}
+              </span>
+            </div>
+
+            {/* Lista de gastos individuales */}
+            <div className="flex-grow overflow-y-auto pr-1 flex flex-col gap-2 min-h-0 max-h-[40vh] hide-scrollbar">
+              {transactions.filter(tx => tx.type === 'expense' && tx.category_name === selectedBreakdownCategory.name).length > 0 ? (
+                transactions
+                  .filter(tx => tx.type === 'expense' && tx.category_name === selectedBreakdownCategory.name)
+                  .map((tx) => (
+                    <div 
+                      key={tx.id} 
+                      className="flex justify-between items-center p-3 rounded-lg bg-surface border border-outline-variant/20 hover:border-outline-variant/40 transition-colors"
+                    >
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-on-surface">
+                          {tx.description || 'Gasto registrado'}
+                        </span>
+                        <span className="text-[10px] text-outline">
+                          {formatDate(tx.created_at)}
+                        </span>
+                      </div>
+                      
+                      <div className="flex items-center gap-3">
+                        <span className="text-label-md font-bold text-error">
+                          -{formatCurrency(tx.amount)}
+                        </span>
+                        {onDeleteTransactionItem && (
+                          <button
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              await onDeleteTransactionItem(tx.id);
+                              
+                              setSelectedBreakdownCategory(prev => {
+                                if (!prev) return null;
+                                return {
+                                  ...prev,
+                                  amount: Math.max(0, prev.amount - tx.amount)
+                                };
+                              });
+                            }}
+                            className="text-outline-variant hover:text-error hover:bg-error-container/20 p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+                            title="Eliminar gasto"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))
+              ) : selectedBreakdownCategory.amount > 0 ? (
+                <div className="flex justify-between items-center p-3 rounded-lg bg-surface border border-outline-variant/20">
+                  <div className="flex flex-col">
+                    <span className="text-xs font-bold text-on-surface">Gasto Acumulado</span>
+                    <span className="text-[10px] text-outline">Transacciones anteriores</span>
+                  </div>
+                  <span className="text-label-md font-bold text-error">
+                    -{formatCurrency(selectedBreakdownCategory.amount)}
+                  </span>
+                </div>
+              ) : (
+                <div className="text-center py-6 text-xs text-on-surface-variant font-medium">
+                  No hay gastos registrados en esta categoría.
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
