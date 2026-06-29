@@ -78,7 +78,7 @@ export default function IncomeList({ incomes, onUpdateIncome, onDeleteIncome, on
   };
 
   return (
-    <section className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
+    <section className="bg-surface-container-lowest rounded-xl p-4 sm:p-6 shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-headline-sm font-headline-sm text-on-surface flex items-center gap-2">
           <span className="material-symbols-outlined text-primary">arrow_downward</span>
@@ -90,14 +90,14 @@ export default function IncomeList({ incomes, onUpdateIncome, onDeleteIncome, on
         {incomes && incomes.map((inc) => (
           <div
             key={inc.id}
-            className="flex justify-between items-center p-4 bg-surface rounded-lg border border-surface-container-high hover:bg-surface-container-low transition-colors cursor-pointer group w-full gap-3"
+            className="flex justify-between items-center p-3 sm:p-4 bg-surface rounded-lg border border-surface-container-high hover:bg-surface-container-low transition-colors cursor-pointer group w-full gap-3"
           >
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex-shrink-0 flex items-center justify-center">
                 <span className="material-symbols-outlined">{inc.icon || 'work'}</span>
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-label-md font-bold text-on-surface break-words leading-tight">{inc.name}</h3>
+                <h3 className="text-label-md font-medium text-on-surface break-words leading-tight">{inc.name}</h3>
                 {inc.description && (
                   <p className="text-label-sm font-bold text-on-surface-variant break-words leading-snug mt-0.5">
                     {inc.description}
@@ -105,32 +105,34 @@ export default function IncomeList({ incomes, onUpdateIncome, onDeleteIncome, on
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-1 flex-shrink-0">
-              <span className="text-body-md font-body-md text-primary font-bold mr-2 whitespace-nowrap">
+            <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-3 flex-shrink-0">
+              <span className="text-body-md text-primary font-bold whitespace-nowrap">
                 +{formatCurrency(inc.amount)}
               </span>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenEdit(inc);
-                }}
-                className="text-on-surface-variant hover:bg-surface-container-high p-1.5 rounded-full flex items-center justify-center cursor-pointer transition-colors"
-                title="Editar Ingreso"
-              >
-                <span className="material-symbols-outlined text-[18px]">edit</span>
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onDeleteIncome) {
-                    onDeleteIncome(inc); // Request custom popup deletion
-                  }
-                }}
-                className="text-error hover:bg-error-container/20 p-1.5 rounded-full flex items-center justify-center cursor-pointer transition-colors"
-                title="Eliminar Ingreso"
-              >
-                <span className="material-symbols-outlined text-[18px]">delete</span>
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenEdit(inc);
+                  }}
+                  className="text-on-surface-variant hover:bg-surface-container-high p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+                  title="Editar Ingreso"
+                >
+                  <span className="material-symbols-outlined text-[18px]">edit</span>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onDeleteIncome) {
+                      onDeleteIncome(inc); // Request custom popup deletion
+                    }
+                  }}
+                  className="text-error hover:bg-error-container/20 p-1 rounded-full flex items-center justify-center cursor-pointer transition-colors"
+                  title="Eliminar Ingreso"
+                >
+                  <span className="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              </div>
             </div>
           </div>
         ))}
