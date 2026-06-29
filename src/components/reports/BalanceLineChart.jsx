@@ -78,15 +78,7 @@ export default function BalanceLineChart({ balance = 0, monthlyStats = [] }) {
 
   return (
     <section className="bg-surface ambient-shadow rounded-xl p-5 relative mt-2 border border-surface-container-high">
-      <div className="flex justify-between items-start mb-6">
-        <div>
-          <h2 className="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">
-            BALANCE TOTAL
-          </h2>
-          <p className="font-headline-md text-headline-md text-on-surface">
-            {formatCurrency(balance)}
-          </p>
-        </div>
+      <div className="flex justify-end items-start mb-6">
         <div className="flex gap-4">
           <div className="flex items-center gap-1">
             <div className="w-2.5 h-2.5 rounded-full bg-primary"></div>

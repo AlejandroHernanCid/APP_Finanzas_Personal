@@ -10,12 +10,8 @@ export default function ReportsView({
   incomeSources,
   categories = [],
   monthlyStats = [],
-  // We can pass current statistics metrics to make it even more modular!
   savingsRate,
-  savingsRateChange,
-  goalProgress,
-  goalAmount,
-  goalTarget
+  savingsRateChange
 }) {
   const [activeRange, setActiveRange] = useState('3 MESES');
 
@@ -39,13 +35,10 @@ export default function ReportsView({
         <ExpensesDonutChart categories={categories} />
 
 
-        {/* Paneles de KPIs (Tasa de ahorro / Objetivo de ahorro) */}
+        {/* Paneles de KPIs (Tasa de ahorro) */}
         <KpiPanels
           savingsRate={savingsRate}
           savingsRateChange={savingsRateChange}
-          goalProgress={goalProgress}
-          goalAmount={goalAmount}
-          goalTarget={goalTarget}
         />
 
         {/* Tabla de Principales Fuentes de Ingreso */}
