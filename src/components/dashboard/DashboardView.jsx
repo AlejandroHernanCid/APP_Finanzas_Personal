@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import BalanceCircle from './BalanceCircle';
 import MonthlyTabs from './MonthlyTabs';
 import SummaryCards from './SummaryCards';
@@ -29,14 +29,23 @@ export default function DashboardView({
 
   return (
     <main className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pt-6 pb-stack-lg flex flex-col gap-stack-lg animate-fade-in">
-      {/* Círculo de Saldo Bancario */}
-      <BalanceCircle balance={balance} onUpdateBalance={onUpdateBalance} income={income} expenses={expenses} />
+      {/* Top dashboard section with responsive grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-stack-lg lg:gap-y-gutter gap-x-gutter items-center">
+        {/* Círculo de Saldo Bancario */}
+        <div className="lg:col-span-5 flex justify-center order-1 lg:order-2">
+          <BalanceCircle balance={balance} onUpdateBalance={onUpdateBalance} income={income} expenses={expenses} />
+        </div>
 
-      {/* Selector de Meses */}
-      <MonthlyTabs activeMonth={activeMonth} setActiveMonth={setActiveMonth} />
+        {/* Selector de Meses */}
+        <div className="lg:col-span-12 order-2 lg:order-1 flex justify-center w-full">
+          <MonthlyTabs activeMonth={activeMonth} setActiveMonth={setActiveMonth} />
+        </div>
 
-      {/* Resumen de Cuentas (Tarjetas) */}
-      <SummaryCards income={income} expenses={expenses} savings={savings} />
+        {/* Resumen de Cuentas (Tarjetas) */}
+        <div className="lg:col-span-7 w-full order-3 lg:order-3">
+          <SummaryCards income={income} expenses={expenses} savings={savings} />
+        </div>
+      </div>
 
       {/* Sección principal: Formularios y Listas */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-stack-lg lg:gap-gutter">
