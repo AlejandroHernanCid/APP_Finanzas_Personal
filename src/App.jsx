@@ -61,7 +61,7 @@ export default function App() {
   const handleRefresh = useCallback(async () => {
     if (!session?.user?.id) return;
     setIsRefreshing(true);
-    await loadUserData(session.user.id, activeMonth);
+    await loadUserData(session.user.id, activeMonth, { seed: false });
     await fetchShares();
     setIsRefreshing(false);
   }, [session, activeMonth]);
@@ -146,7 +146,7 @@ export default function App() {
   // Load data from Supabase when session or activeMonth changes
   useEffect(() => {
     if (!session?.user?.id) return;
-    loadUserData(session.user.id, activeMonth);
+    loadUserData(session.user.id, activeMonth, { seed: true });
     fetchShares();
   }, [session, activeMonth]);
 
@@ -170,7 +170,7 @@ export default function App() {
     }
   };
 
-  const loadUserData = async (userId, month) => {
+  const loadUserData = async (userId, month, options = { seed: true }) => {
     try {
       // 1. Fetch balance from globals table (RLS allows only the row of the effective owner)
       const { data: globalData, error: globalErr } = await supabase
@@ -191,6 +191,16 @@ export default function App() {
       }
       setEffectiveUserId(effectiveId);
 
+      // Get/initialize seeded months list from localStorage
+      const seededKey = `truebalance-seeded-${effectiveId}`;
+      let seededMonths = [];
+      try {
+        seededMonths = JSON.parse(localStorage.getItem(seededKey) || '[]');
+      } catch (e) {
+        seededMonths = [];
+      }
+      const isAlreadySeeded = seededMonths.includes(month);
+
       // 2. Fetch incomes for this specific month
       let { data: incData, error: incErr } = await supabase
         .from('incomes')
@@ -202,7 +212,9 @@ export default function App() {
       if (incErr) throw incErr;
 
       // If no incomes for this month, seed from the most recent month that has data
-      if ((!incData || incData.length === 0)) {
+      // Only seed on initial month navigation, not after mutations (to allow deleting all items)
+      // And only if the month has not been seeded/initialized before
+      if (options.seed && !isAlreadySeeded && (!incData || incData.length === 0)) {
         const { data: prevIncs } = await supabase
           .from('incomes')
           .select('name, description, icon, month')
@@ -268,7 +280,9 @@ export default function App() {
       if (catErr) throw catErr;
 
       // If no categories for this month, seed from the most recent month that has data
-      if ((!catData || catData.length === 0)) {
+      // Only seed on initial month navigation, not after mutations (to allow deleting all items)
+      // And only if the month has not been seeded/initialized before
+      if (options.seed && !isAlreadySeeded && (!catData || catData.length === 0)) {
         const { data: prevCats } = await supabase
           .from('categories')
           .select('name, icon, month')
@@ -305,6 +319,14 @@ export default function App() {
               .order('id', { ascending: true });
             catData = refreshedCats || [];
           }
+        }
+      }
+
+      // Mark the month as seeded/visited in localStorage if it has data
+      if ((catData && catData.length > 0) || (incData && incData.length > 0)) {
+        if (!seededMonths.includes(month)) {
+          seededMonths.push(month);
+          localStorage.setItem(seededKey, JSON.stringify(seededMonths));
         }
       }
 
@@ -477,7 +499,7 @@ export default function App() {
             type: 'expense'
           });
 
-        await loadUserData(session.user.id, activeMonth);
+        await loadUserData(session.user.id, activeMonth, { seed: false });
       } catch (err) {
         console.error('Error syncing transaction with Supabase:', err);
       }
@@ -565,7 +587,7 @@ export default function App() {
             type: 'income'
           });
 
-        await loadUserData(session.user.id, activeMonth);
+        await loadUserData(session.user.id, activeMonth, { seed: false });
       } catch (err) {
         console.error('Error syncing income with Supabase:', err);
       }
@@ -660,7 +682,7 @@ export default function App() {
       }
       }
 
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error deleting transaction item:', err);
     }
@@ -674,7 +696,7 @@ export default function App() {
         .from('globals')
         .update({ balance: newBalance })
         .eq('user_id', effectiveUserId);
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error updating balance in Supabase:', err);
     }
@@ -710,7 +732,7 @@ export default function App() {
         .update({ balance: newBalance })
         .eq('user_id', effectiveUserId);
 
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error updating income in Supabase:', err);
     }
@@ -743,7 +765,7 @@ export default function App() {
         .eq('category_name', target.name)
         .eq('month', activeMonth);
       await supabase.from('globals').update({ balance: newBalance }).eq('user_id', effectiveUserId);
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error deleting income from Supabase:', err);
     }
@@ -776,7 +798,7 @@ export default function App() {
           icon,
           month: activeMonth
         });
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error adding category to Supabase:', err);
     }
@@ -815,7 +837,7 @@ export default function App() {
           icon,
           month: activeMonth
         });
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error adding income to Supabase:', err);
     }
@@ -856,7 +878,7 @@ export default function App() {
         .update({ balance: newBalance })
         .eq('user_id', effectiveUserId);
 
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error updating category in Supabase:', err);
     }
@@ -893,7 +915,7 @@ export default function App() {
         .eq('category_name', target.name)
         .eq('month', activeMonth);
       await supabase.from('globals').update({ balance: newBalance }).eq('user_id', effectiveUserId);
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error deleting category from Supabase:', err);
     }
@@ -914,7 +936,7 @@ export default function App() {
       await supabase.from('incomes').delete().eq('user_id', effectiveUserId).eq('month', activeMonth);
 
       // Reload local state
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error resetting database data:', err);
     }
@@ -955,7 +977,7 @@ export default function App() {
 
       if (error) throw error;
       await fetchShares();
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error accepting share:', err);
     }
@@ -971,7 +993,7 @@ export default function App() {
 
       if (error) throw error;
       await fetchShares();
-      await loadUserData(session.user.id, activeMonth);
+      await loadUserData(session.user.id, activeMonth, { seed: false });
     } catch (err) {
       console.error('Error deleting share:', err);
     }
