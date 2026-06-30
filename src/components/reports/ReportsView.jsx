@@ -16,24 +16,16 @@ export default function ReportsView({
         INFORMES GENERALES
       </h1>
 
-      {/* Main content grid */}
-      <main className="grid grid-cols-1 lg:grid-cols-12 gap-gutter mt-4 items-start animate-fade-in">
+      {/* Main content - all sections full width */}
+      <main className="flex flex-col gap-gutter mt-4 animate-fade-in">
         {/* Gráfico Donut de Desglose de Gastos */}
-        <div className="lg:col-span-12">
-          <ExpensesDonutChart categories={categories} income={income} />
-        </div>
+        <ExpensesDonutChart categories={categories} income={income} />
 
         {/* Paneles de KPIs (Tasa de ahorro) */}
-        <div className="lg:col-span-5 w-full flex justify-center lg:justify-stretch">
-          <KpiPanels
-            savingsRate={savingsRate}
-          />
-        </div>
+        <KpiPanels savingsRate={savingsRate} />
 
         {/* Tabla de Principales Fuentes de Ingreso */}
-        <div className="lg:col-span-7 w-full">
-          <IncomeSourcesSummary sources={incomeSources} />
-        </div>
+        <IncomeSourcesSummary sources={incomeSources} />
       </main>
     </div>
   );

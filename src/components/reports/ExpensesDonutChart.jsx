@@ -14,11 +14,11 @@ export default function ExpensesDonutChart({ categories = [], income = 0 }) {
         label: 'Sin Gastos',
         percentage: 0,
         amount: 0,
-        color: '#dae2fd',
+        color: 'var(--app-surface-container-highest)',
         strokeDash: '251.3 251.3',
         strokeOffset: '0',
         icon: 'payments',
-        iconColorStyle: '#737686'
+        iconColorStyle: 'var(--app-outline)'
       }
     ];
   } else {
@@ -76,7 +76,7 @@ export default function ExpensesDonutChart({ categories = [], income = 0 }) {
         <div className="relative w-36 h-36 shrink-0 group animate-fade-in">
           <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
             {/* Background base circle */}
-            <circle cx="50" cy="50" fill="none" r="40" stroke="#f2f3ff" strokeWidth="16"></circle>
+            <circle cx="50" cy="50" fill="none" r="40" stroke="var(--app-surface-container-low)" strokeWidth="16"></circle>
             
             {/* Segments */}
             {segments.map((seg) => {

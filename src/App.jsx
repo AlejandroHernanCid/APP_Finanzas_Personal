@@ -21,7 +21,10 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('home');
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    const saved = localStorage.getItem('truebalance-dark-mode');
+    return saved === 'true';
+  });
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState({ show: false, type: null, item: null });
   const [initialBalancePrompt, setInitialBalancePrompt] = useState(false);
@@ -990,8 +993,19 @@ export default function App() {
     setShowLogoutConfirm(true);
   };
 
+  // Sync dark mode class on <html> and persist to localStorage
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDarkMode) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    localStorage.setItem('truebalance-dark-mode', isDarkMode.toString());
+  }, [isDarkMode]);
+
   const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
+    setIsDarkMode(prev => !prev);
   };
 
   if (loading) {
