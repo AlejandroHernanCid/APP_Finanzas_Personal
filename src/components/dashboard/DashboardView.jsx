@@ -1,5 +1,5 @@
 import React from 'react';
-import BalanceCircle from './BalanceCircle';
+import BalanceCard from './BalanceCard';
 import MonthlyTabs from './MonthlyTabs';
 import SummaryCards from './SummaryCards';
 import QuickAddForm from './QuickAddForm';
@@ -31,9 +31,9 @@ export default function DashboardView({
     <main className="w-full max-w-5xl mx-auto px-container-padding-mobile md:px-container-padding-desktop pt-6 pb-stack-lg flex flex-col gap-stack-lg animate-fade-in">
       {/* Top dashboard section with responsive grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-stack-lg lg:gap-y-gutter gap-x-gutter items-center">
-        {/* Círculo de Saldo Bancario */}
+        {/* Tarjeta de Saldo Bancario */}
         <div className="lg:col-span-5 flex justify-center order-1 lg:order-2">
-          <BalanceCircle balance={balance} onUpdateBalance={onUpdateBalance} income={income} expenses={expenses} />
+          <BalanceCard balance={balance} onUpdateBalance={onUpdateBalance} income={income} expenses={expenses} />
         </div>
 
         {/* Selector de Meses */}
