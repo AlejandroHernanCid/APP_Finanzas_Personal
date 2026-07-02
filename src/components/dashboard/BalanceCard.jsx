@@ -160,11 +160,11 @@ export default function BalanceCard({ balance = 0.00, onUpdateBalance, income = 
         {/* Bottom line: Trend Indicator */}
         <div className="z-10 mt-auto flex items-center font-sans">
           {percentChange !== 0 ? (
-            <div className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border ${isPositive
-              ? 'bg-emerald-500/20 text-emerald-100 border-emerald-500/30'
-              : 'bg-rose-500/20 text-rose-100 border-rose-500/30'
+            <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs md:text-sm font-extrabold shadow-lg border text-white ${isPositive
+              ? 'bg-emerald-500 border-emerald-400/30 shadow-emerald-500/30'
+              : 'bg-rose-500 border-rose-400/30 shadow-rose-500/30'
               }`}>
-              <span className="material-symbols-outlined text-[16px] leading-none">
+              <span className="material-symbols-outlined text-[18px] leading-none font-bold">
                 {isPositive ? 'trending_up' : 'trending_down'}
               </span>
               <span className="leading-none">
@@ -172,8 +172,8 @@ export default function BalanceCard({ balance = 0.00, onUpdateBalance, income = 
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-1 bg-white/10 text-blue-100 px-3 py-1 rounded-full text-xs font-semibold border border-white/10">
-              <span className="material-symbols-outlined text-[16px] leading-none">trending_flat</span>
+            <div className="flex items-center gap-1.5 bg-white/20 text-blue-50 px-3 py-1 rounded-full text-xs md:text-sm font-extrabold border border-white/10 shadow-sm">
+              <span className="material-symbols-outlined text-[18px] leading-none">trending_flat</span>
               <span className="leading-none">Sin cambios este mes</span>
             </div>
           )}
