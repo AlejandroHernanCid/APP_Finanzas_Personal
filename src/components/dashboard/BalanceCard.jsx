@@ -83,16 +83,16 @@ export default function BalanceCard({ balance = 0.00, onUpdateBalance, income = 
         {/* Decorative background glows */}
         <div className="absolute top-[-30%] right-[-20%] w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
         <div className="absolute bottom-[-20%] left-[-10%] w-36 h-36 rounded-full bg-blue-400/20 blur-2xl pointer-events-none"></div>
-        
+
         {/* Top line: Title & Hide/Show button */}
         <div className="flex items-center justify-between z-10 w-full mb-4">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[20px] text-blue-200">account_balance</span>
+            <span className="material-symbols-outlined text-[30px] text-blue-200">account_balance</span>
             <span className="text-label-md font-label-md text-blue-100 uppercase tracking-widest font-semibold">
               Saldo Bancario
             </span>
           </div>
-          <button 
+          <button
             type="button"
             onClick={toggleVisibility}
             className="flex items-center justify-center p-1.5 rounded-full hover:bg-white/10 text-blue-100 hover:text-white transition-colors cursor-pointer"
@@ -119,16 +119,16 @@ export default function BalanceCard({ balance = 0.00, onUpdateBalance, income = 
                 />
                 <span className="text-slate-500 font-bold ml-1">€</span>
               </div>
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className="bg-white text-blue-600 p-1.5 rounded-full hover:bg-blue-50 transition-colors flex items-center justify-center shadow-md cursor-pointer"
                 onMouseDown={(e) => e.preventDefault()}
                 title="Guardar"
               >
                 <span className="material-symbols-outlined text-[18px] font-bold">check</span>
               </button>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={cancelSave}
                 className="bg-white/20 text-white p-1.5 rounded-full hover:bg-white/30 transition-colors flex items-center justify-center shadow-md ml-1 cursor-pointer"
                 title="Cancelar"
@@ -138,8 +138,8 @@ export default function BalanceCard({ balance = 0.00, onUpdateBalance, income = 
             </form>
           ) : (
             <div className="flex flex-col items-start">
-              <div 
-                className="flex items-center gap-2 cursor-pointer group/balance py-1 rounded-lg hover:bg-white/10 transition-colors -ml-1 px-1" 
+              <div
+                className="flex items-center gap-2 cursor-pointer group/balance py-1 rounded-lg hover:bg-white/10 transition-colors -ml-1 px-1"
                 onClick={() => setIsEditing(true)}
                 title="Haz clic para editar"
               >
@@ -160,11 +160,10 @@ export default function BalanceCard({ balance = 0.00, onUpdateBalance, income = 
         {/* Bottom line: Trend Indicator */}
         <div className="z-10 mt-auto flex items-center font-sans">
           {percentChange !== 0 ? (
-            <div className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border ${
-              isPositive 
-                ? 'bg-emerald-500/20 text-emerald-100 border-emerald-500/30' 
-                : 'bg-rose-500/20 text-rose-100 border-rose-500/30'
-            }`}>
+            <div className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border ${isPositive
+              ? 'bg-emerald-500/20 text-emerald-100 border-emerald-500/30'
+              : 'bg-rose-500/20 text-rose-100 border-rose-500/30'
+              }`}>
               <span className="material-symbols-outlined text-[16px] leading-none">
                 {isPositive ? 'trending_up' : 'trending_down'}
               </span>
