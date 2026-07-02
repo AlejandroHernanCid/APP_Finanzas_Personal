@@ -87,7 +87,7 @@ export default function BalanceCard({ balance = 0.00, onUpdateBalance, income = 
         {/* Top line: Title & Hide/Show button */}
         <div className="flex items-center justify-between z-10 w-full mb-4">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[30px] text-blue-200">account_balance</span>
+            <span className="material-symbols-outlined text-[20px] text-blue-200">account_balance</span>
             <span className="text-label-md font-label-md text-blue-100 uppercase tracking-widest font-semibold">
               Saldo Bancario
             </span>
@@ -108,49 +108,49 @@ export default function BalanceCard({ balance = 0.00, onUpdateBalance, income = 
         <div className="z-10 flex flex-col mb-4">
           {isEditing && !showConfirm ? (
             <form onSubmit={handleInitialSave} className="flex items-center gap-1.5">
-              <div className="relative flex items-center bg-white rounded-lg px-2 py-1 max-w-[170px] md:max-w-[210px] border border-blue-300">
+              <div className="relative flex items-center bg-white rounded-lg px-3 py-1.5 max-w-[200px] md:max-w-[240px] border border-blue-300">
                 <input
                   type="number"
                   step="0.01"
                   autoFocus
                   value={editValue}
                   onChange={(e) => setEditValue(e.target.value)}
-                  className="text-headline-sm font-bold text-slate-800 bg-transparent w-full outline-none text-left"
+                  className="text-2xl md:text-3xl font-bold text-slate-800 bg-transparent w-full outline-none text-left"
                 />
-                <span className="text-slate-500 font-bold ml-1">€</span>
+                <span className="text-slate-500 font-bold ml-1 text-xl md:text-2xl">€</span>
               </div>
               <button
                 type="submit"
-                className="bg-white text-blue-600 p-1.5 rounded-full hover:bg-blue-50 transition-colors flex items-center justify-center shadow-md cursor-pointer"
+                className="bg-white text-blue-600 p-2 rounded-full hover:bg-blue-50 transition-colors flex items-center justify-center shadow-md cursor-pointer"
                 onMouseDown={(e) => e.preventDefault()}
                 title="Guardar"
               >
-                <span className="material-symbols-outlined text-[18px] font-bold">check</span>
+                <span className="material-symbols-outlined text-[20px] font-bold">check</span>
               </button>
               <button
                 type="button"
                 onClick={cancelSave}
-                className="bg-white/20 text-white p-1.5 rounded-full hover:bg-white/30 transition-colors flex items-center justify-center shadow-md ml-1 cursor-pointer"
+                className="bg-white/20 text-white p-2 rounded-full hover:bg-white/30 transition-colors flex items-center justify-center shadow-md ml-1 cursor-pointer"
                 title="Cancelar"
               >
-                <span className="material-symbols-outlined text-[18px] font-bold">close</span>
+                <span className="material-symbols-outlined text-[20px] font-bold">close</span>
               </button>
             </form>
           ) : (
             <div className="flex flex-col items-start">
               <div
-                className="flex items-center gap-2 cursor-pointer group/balance py-1 rounded-lg hover:bg-white/10 transition-colors -ml-1 px-1"
+                className="flex items-center gap-2.5 cursor-pointer group/balance py-1 rounded-lg hover:bg-white/10 transition-colors -ml-1 px-1.5"
                 onClick={() => setIsEditing(true)}
                 title="Haz clic para editar"
               >
-                <span className="text-headline-lg font-headline-lg text-white font-bold select-all tracking-tight leading-none">
+                <span className="text-4xl md:text-5xl text-white font-bold select-all tracking-tight leading-none">
                   {showBalance ? formattedBalance : '••••••'}
                 </span>
-                <span className="material-symbols-outlined text-white/60 group-hover/balance:text-white transition-colors text-[18px] select-none">
+                <span className="material-symbols-outlined text-white/60 group-hover/balance:text-white transition-colors text-[22px] select-none">
                   edit
                 </span>
               </div>
-              <span className="text-[10px] text-blue-200 mt-1 pointer-events-none select-none">
+              <span className="text-[10px] text-blue-200 mt-1.5 pointer-events-none select-none">
                 (Toca para editar)
               </span>
             </div>
