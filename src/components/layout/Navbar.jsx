@@ -146,69 +146,69 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut, onRef
       </header>
 
       {/* BottomNavBar (Mobile) */}
-      <nav className="md:hidden fixed bottom-4 left-4 right-4 z-50 flex justify-around items-center px-2.5 py-2 bg-surface-container-lowest shadow-[0_4px_24px_rgba(15,23,42,0.12)] rounded-full border border-outline-variant/15">
+      <nav className="md:hidden fixed bottom-4 left-3 right-3 sm:left-4 sm:right-4 max-w-md mx-auto z-50 flex justify-around items-center gap-1 px-1.5 sm:px-2.5 py-1.5 sm:py-2 bg-surface-container-lowest shadow-[0_4px_24px_rgba(15,23,42,0.12)] rounded-full border border-outline-variant/15">
         <button
           onClick={() => setActiveTab('home')}
-          className={`flex flex-col items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'home'
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-full px-1.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'home'
             ? 'bg-primary-container text-on-primary-container font-bold'
             : 'text-on-surface-variant hover:bg-surface-container-high'
             }`}
         >
           <span
-            className="material-symbols-outlined"
+            className="material-symbols-outlined text-[22px] sm:text-[24px]"
             style={{ fontVariationSettings: activeTab === 'home' ? "'FILL' 1" : "'FILL' 0" }}
           >
             home
           </span>
-          <span className="text-label-sm font-label-sm text-center mt-1">Inicio</span>
+          <span className="text-[11px] sm:text-label-sm font-label-sm text-center mt-0.5 sm:mt-1 truncate max-w-full">Inicio</span>
         </button>
 
         <button
           onClick={() => setActiveTab('reports')}
-          className={`flex flex-col items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'reports'
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-full px-1.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'reports'
             ? 'bg-primary-container text-on-primary-container font-bold'
             : 'text-on-surface-variant hover:bg-surface-container-high'
             }`}
         >
           <span
-            className="material-symbols-outlined"
+            className="material-symbols-outlined text-[22px] sm:text-[24px]"
             style={{ fontVariationSettings: activeTab === 'reports' ? "'FILL' 1" : "'FILL' 0" }}
           >
             insights
           </span>
-          <span className="text-label-sm font-label-sm text-center mt-1">Informes</span>
+          <span className="text-[11px] sm:text-label-sm font-label-sm text-center mt-0.5 sm:mt-1 truncate max-w-full">Informes</span>
         </button>
 
         <button
           onClick={() => setActiveTab('shopping')}
-          className={`flex flex-col items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'shopping'
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-full px-1.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'shopping'
             ? 'bg-primary-container text-on-primary-container font-bold'
             : 'text-on-surface-variant hover:bg-surface-container-high'
             }`}
         >
           <span
-            className="material-symbols-outlined"
+            className="material-symbols-outlined text-[22px] sm:text-[24px]"
             style={{ fontVariationSettings: activeTab === 'shopping' ? "'FILL' 1" : "'FILL' 0" }}
           >
             shopping_cart
           </span>
-          <span className="text-label-sm font-label-sm text-center mt-1">Compras</span>
+          <span className="text-[11px] sm:text-label-sm font-label-sm text-center mt-0.5 sm:mt-1 truncate max-w-full">Compras</span>
         </button>
 
         <button
           onClick={() => setActiveTab('settings')}
-          className={`flex flex-col items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'settings'
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center rounded-full px-1.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'settings'
             ? 'bg-primary-container text-on-primary-container font-bold'
             : 'text-on-surface-variant hover:bg-surface-container-high'
             }`}
         >
           <span
-            className="material-symbols-outlined"
+            className="material-symbols-outlined text-[22px] sm:text-[24px]"
             style={{ fontVariationSettings: activeTab === 'settings' ? "'FILL' 1" : "'FILL' 0" }}
           >
             settings
           </span>
-          <span className="text-label-sm font-label-sm text-center mt-1">Ajustes</span>
+          <span className="text-[11px] sm:text-label-sm font-label-sm text-center mt-0.5 sm:mt-1 truncate max-w-full">Ajustes</span>
         </button>
       </nav>
     </>

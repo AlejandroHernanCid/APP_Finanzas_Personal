@@ -1,20 +1,74 @@
 import React, { useState, useRef, useEffect } from 'react';
 
+const LIST_COLORS = [
+  {
+    id: 'default',
+    label: 'Por defecto',
+    swatch: 'bg-slate-400 dark:bg-slate-500',
+    card: 'bg-surface-container-low dark:bg-surface-container border-outline-variant/30 dark:border-outline-variant/20',
+    headerBorder: 'border-outline-variant/20'
+  },
+  {
+    id: 'blue',
+    label: 'Azul',
+    swatch: 'bg-blue-500',
+    card: 'bg-blue-50/90 dark:bg-blue-950/35 border-blue-200/80 dark:border-blue-800/40',
+    headerBorder: 'border-blue-200/60 dark:border-blue-800/35'
+  },
+  {
+    id: 'emerald',
+    label: 'Verde',
+    swatch: 'bg-emerald-500',
+    card: 'bg-emerald-50/90 dark:bg-emerald-950/35 border-emerald-200/80 dark:border-emerald-800/40',
+    headerBorder: 'border-emerald-200/60 dark:border-emerald-800/35'
+  },
+  {
+    id: 'amber',
+    label: 'Ámbar',
+    swatch: 'bg-amber-500',
+    card: 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-200/80 dark:border-amber-800/40',
+    headerBorder: 'border-amber-200/60 dark:border-amber-800/35'
+  },
+  {
+    id: 'rose',
+    label: 'Rosa',
+    swatch: 'bg-rose-500',
+    card: 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-200/80 dark:border-rose-800/40',
+    headerBorder: 'border-rose-200/60 dark:border-rose-800/35'
+  },
+  {
+    id: 'purple',
+    label: 'Morado',
+    swatch: 'bg-purple-500',
+    card: 'bg-purple-50/90 dark:bg-purple-950/35 border-purple-200/80 dark:border-purple-800/40',
+    headerBorder: 'border-purple-200/60 dark:border-purple-800/35'
+  },
+  {
+    id: 'teal',
+    label: 'Turquesa',
+    swatch: 'bg-teal-500',
+    card: 'bg-teal-50/90 dark:bg-teal-950/35 border-teal-200/80 dark:border-teal-800/40',
+    headerBorder: 'border-teal-200/60 dark:border-teal-800/35'
+  }
+];
+
 export default function ShoppingListCard({
   list,
   autoEditTitle = false,
   onAutoEditConsumed,
   onUpdateTitle,
+  onUpdateColor,
   onRequestDeleteList,
   onAddItem,
   onToggleItem,
   onUpdateItemText,
-  onDeleteItem,
+  onRequestDeleteItem,
   onClearCompleted
 }) {
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(list.title);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
 
   const [newItemText, setNewItemText] = useState('');
   const [editingItemId, setEditingItemId] = useState(null);
@@ -24,6 +78,7 @@ export default function ShoppingListCard({
   const itemEditInputRef = useRef(null);
   const newItemInputRef = useRef(null);
   const menuRef = useRef(null);
+  const colorPickerRef = useRef(null);
 
   // Sync local draft if parent updates title externally
   useEffect(() => {
@@ -59,12 +114,15 @@ export default function ShoppingListCard({
     }
   }, [editingItemId]);
 
-  // Close dropdown menu when clicking outside
+  // Close dropdown menu and color picker when clicking outside
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !colorPickerOpen) return;
     const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
+      if (menuOpen && menuRef.current && !menuRef.current.contains(e.target)) {
         setMenuOpen(false);
+      }
+      if (colorPickerOpen && colorPickerRef.current && !colorPickerRef.current.contains(e.target)) {
+        setColorPickerOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -73,7 +131,7 @@ export default function ShoppingListCard({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
     };
-  }, [menuOpen]);
+  }, [menuOpen, colorPickerOpen]);
 
   const startEditingTitle = () => {
     setTitleDraft(list.title);
@@ -139,11 +197,12 @@ export default function ShoppingListCard({
 
   const items = list.items || [];
   const completedCount = items.filter((i) => i.completed).length;
+  const activeColor = LIST_COLORS.find((c) => c.id === list.color) || LIST_COLORS[0];
 
   return (
-    <section className="rounded-[28px] bg-surface-container-low dark:bg-surface-container border border-outline-variant/30 dark:border-outline-variant/20 ambient-shadow overflow-visible transition-colors">
-      {/* Cabecera de la tarjeta con título editable y menú de opciones */}
-      <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-outline-variant/20">
+    <section className={`rounded-[28px] border ambient-shadow overflow-visible transition-colors ${activeColor.card}`}>
+      {/* Cabecera de la tarjeta con título editable, selector de color y menú de opciones */}
+      <div className={`flex items-center justify-between gap-2 px-6 py-4 border-b ${activeColor.headerBorder}`}>
         <div className="flex-1 min-w-0">
           {isEditingTitle ? (
             <input
@@ -174,17 +233,67 @@ export default function ShoppingListCard({
           )}
         </div>
 
-        {/* Menú de tres puntos (⋯) */}
-        <div className="relative shrink-0" ref={menuRef}>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-high/70 transition-colors cursor-pointer"
-            title="Opciones de la lista"
-            aria-label="Opciones de la lista"
-          >
-            <span className="material-symbols-outlined text-[22px]">more_horiz</span>
-          </button>
+        {/* Selector de color + Menú de tres puntos (⋯) */}
+        <div className="flex items-center gap-1 shrink-0">
+          <div className="relative" ref={colorPickerRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setColorPickerOpen((prev) => !prev);
+                setMenuOpen(false);
+              }}
+              className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-surface-container-high/70 transition-colors cursor-pointer"
+              title="Cambiar color de la lista"
+              aria-label="Cambiar color de la lista"
+            >
+              <span
+                className={`w-4 h-4 rounded-full ${activeColor.swatch} ring-2 ring-surface-container-lowest dark:ring-surface shadow-xs`}
+              />
+            </button>
+
+            {colorPickerOpen && (
+              <div className="absolute right-0 top-10 z-30 bg-surface-container-lowest dark:bg-surface rounded-2xl shadow-xl border border-outline-variant/25 p-2.5 flex items-center gap-2 animate-fade-in">
+                {LIST_COLORS.map((colorOption) => {
+                  const isSelected = activeColor.id === colorOption.id;
+                  return (
+                    <button
+                      key={colorOption.id}
+                      type="button"
+                      onClick={() => {
+                        onUpdateColor?.(list.id, colorOption.id);
+                        setColorPickerOpen(false);
+                      }}
+                      title={colorOption.label}
+                      aria-label={`Color ${colorOption.label}`}
+                      className={`w-6 h-6 rounded-full ${colorOption.swatch} transition-transform cursor-pointer hover:scale-110 flex items-center justify-center ${
+                        isSelected ? 'ring-2 ring-offset-2 ring-primary dark:ring-offset-surface scale-110' : ''
+                      }`}
+                    >
+                      {isSelected && (
+                        <span className="material-symbols-outlined text-[14px] text-white font-bold leading-none">
+                          check
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen((prev) => !prev);
+                setColorPickerOpen(false);
+              }}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-high/70 transition-colors cursor-pointer"
+              title="Opciones de la lista"
+              aria-label="Opciones de la lista"
+            >
+              <span className="material-symbols-outlined text-[22px]">more_horiz</span>
+            </button>
 
           {menuOpen && (
             <div className="absolute right-0 top-10 z-30 w-52 bg-surface-container-lowest dark:bg-surface rounded-2xl shadow-xl border border-outline-variant/25 py-1.5 animate-fade-in">
@@ -226,6 +335,7 @@ export default function ShoppingListCard({
               </button>
             </div>
           )}
+        </div>
         </div>
       </div>
 
@@ -306,7 +416,7 @@ export default function ShoppingListCard({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onDeleteItem(list.id, item.id)}
+                    onClick={() => onRequestDeleteItem(item)}
                     className="w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-error hover:bg-error-container/25 transition-colors cursor-pointer"
                     title="Eliminar producto"
                     aria-label={`Eliminar ${item.text}`}

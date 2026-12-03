@@ -418,7 +418,7 @@ export default function App() {
     try {
       const { data: dbLists, error: dbErr } = await supabase
         .from('shopping_lists')
-        .select('id, title, created_at, shopping_items(id, text, completed, created_at)')
+        .select('id, title, color, created_at, shopping_items(id, text, completed, created_at)')
         .eq('user_id', ownerId)
         .order('created_at', { ascending: true });
 
@@ -427,6 +427,7 @@ export default function App() {
       const formatted = (dbLists || []).map((l) => ({
         id: l.id,
         title: l.title,
+        color: l.color || 'default',
         items: [...(l.shopping_items || [])]
           .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
           .map((it) => ({
@@ -450,7 +451,8 @@ export default function App() {
           await supabase.from('shopping_lists').insert({
             id: list.id,
             user_id: ownerId,
-            title: list.title
+            title: list.title,
+            color: list.color || 'default'
           });
           if (list.items && list.items.length > 0) {
             await supabase.from('shopping_items').insert(
@@ -475,12 +477,14 @@ export default function App() {
         const defaultList = {
           id: generateUUID(),
           title: 'Lista de la Compra',
+          color: 'default',
           items: []
         };
         await supabase.from('shopping_lists').insert({
           id: defaultList.id,
           user_id: ownerId,
-          title: defaultList.title
+          title: defaultList.title,
+          color: defaultList.color
         });
         localStorage.setItem(syncedKey, 'true');
         localStorage.setItem(initKey, 'true');
@@ -499,6 +503,7 @@ export default function App() {
         const defaultList = {
           id: generateUUID(),
           title: 'Lista de la Compra',
+          color: 'default',
           items: []
         };
         localStorage.setItem(initKey, 'true');
@@ -515,6 +520,7 @@ export default function App() {
     const newList = {
       id: generateUUID(),
       title: title.trim() || 'Nueva lista',
+      color: 'default',
       items: []
     };
 
@@ -528,7 +534,8 @@ export default function App() {
       const { error } = await supabase.from('shopping_lists').insert({
         id: newList.id,
         user_id: ownerId,
-        title: newList.title
+        title: newList.title,
+        color: newList.color
       });
       if (!error) {
         localStorage.setItem(`truebalance-shopping-synced-${ownerId}`, 'true');
@@ -559,6 +566,26 @@ export default function App() {
         .eq('id', listId);
     } catch (err) {
       console.warn('Shopping list title updated locally:', err);
+    }
+  };
+
+  const handleUpdateShoppingListColor = async (listId, color) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId || !color) return;
+
+    setShoppingLists((prev) => {
+      const updated = prev.map((l) => (l.id === listId ? { ...l, color } : l));
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase
+        .from('shopping_lists')
+        .update({ color })
+        .eq('id', listId);
+    } catch (err) {
+      console.warn('Shopping list color updated locally:', err);
     }
   };
 
@@ -1476,6 +1503,7 @@ export default function App() {
             lists={shoppingLists}
             onAddList={handleAddShoppingList}
             onUpdateListTitle={handleUpdateShoppingListTitle}
+            onUpdateListColor={handleUpdateShoppingListColor}
             onDeleteList={handleDeleteShoppingList}
             onAddItem={handleAddShoppingItem}
             onToggleItem={handleToggleShoppingItem}

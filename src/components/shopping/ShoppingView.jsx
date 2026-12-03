@@ -5,6 +5,7 @@ export default function ShoppingView({
   lists = [],
   onAddList,
   onUpdateListTitle,
+  onUpdateListColor,
   onDeleteList,
   onAddItem,
   onToggleItem,
@@ -14,6 +15,7 @@ export default function ShoppingView({
 }) {
   const [newlyCreatedListId, setNewlyCreatedListId] = useState(null);
   const [listToDelete, setListToDelete] = useState(null);
+  const [itemToDelete, setItemToDelete] = useState(null);
 
   const handleCreateNewList = async () => {
     const createdId = await onAddList('Nueva lista');
@@ -82,11 +84,14 @@ export default function ShoppingView({
               autoEditTitle={newlyCreatedListId === list.id}
               onAutoEditConsumed={() => setNewlyCreatedListId(null)}
               onUpdateTitle={onUpdateListTitle}
+              onUpdateColor={onUpdateListColor}
               onRequestDeleteList={(target) => setListToDelete(target)}
               onAddItem={onAddItem}
               onToggleItem={onToggleItem}
               onUpdateItemText={onUpdateItemText}
-              onDeleteItem={onDeleteItem}
+              onRequestDeleteItem={(targetItem) =>
+                setItemToDelete({ listId: list.id, item: targetItem })
+              }
               onClearCompleted={onClearCompleted}
             />
           ))}
@@ -118,6 +123,40 @@ export default function ShoppingView({
                   const targetId = listToDelete.id;
                   setListToDelete(null);
                   onDeleteList(targetId);
+                }}
+                className="px-4 py-2 rounded-lg bg-error hover:bg-error/90 text-white text-label-md font-bold transition-colors cursor-pointer shadow-sm shadow-error/15"
+              >
+                Sí, eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Modal de confirmación para eliminar un producto individual */}
+      {itemToDelete && (
+        <div className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-surface-container-high dark:border-outline-variant/10">
+            <div className="flex items-center gap-3 text-error mb-4">
+              <span className="material-symbols-outlined text-[32px]">delete</span>
+              <h3 className="font-bold text-headline-sm text-on-surface">Eliminar Producto</h3>
+            </div>
+            <p className="text-body-md text-on-surface-variant mb-6">
+              ¿Estás seguro de que deseas eliminar <strong>&quot;{itemToDelete.item.text}&quot;</strong> de la lista?
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                type="button"
+                onClick={() => setItemToDelete(null)}
+                className="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-label-md font-bold text-on-surface transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const { listId, item } = itemToDelete;
+                  setItemToDelete(null);
+                  onDeleteItem(listId, item.id);
                 }}
                 className="px-4 py-2 rounded-lg bg-error hover:bg-error/90 text-white text-label-md font-bold transition-colors cursor-pointer shadow-sm shadow-error/15"
               >
