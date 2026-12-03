@@ -73,7 +73,7 @@ export default function App() {
   const [incomes, setIncomes] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [shoppingLists, setShoppingLists] = useState([]);
-  
+
   // Shared accounts state
   const [effectiveUserId, setEffectiveUserId] = useState(null);
   const [shares, setShares] = useState({ sent: [], received: [] });
@@ -149,7 +149,7 @@ export default function App() {
     };
   }, []);
 
-  // Subscribe to Auth Session changes
+  // Subscribe to Auth Session changes 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
@@ -189,13 +189,13 @@ export default function App() {
         .from('household_shares')
         .select('*');
       if (error) throw error;
-      
+
       const sent = data.filter(s => s.owner_id === session.user.id);
-      const received = data.filter(s => 
-        s.partner_id === session.user.id || 
+      const received = data.filter(s =>
+        s.partner_id === session.user.id ||
         s.partner_email.toLowerCase() === session.user.email.toLowerCase()
       );
-      
+
       setShares({ sent, received });
     } catch (err) {
       console.error('Error fetching shares:', err);
@@ -211,7 +211,7 @@ export default function App() {
         .maybeSingle();
 
       if (globalErr) throw globalErr;
-      
+
       let effectiveId = userId;
       if (globalData) {
         setBalance(Number(globalData.balance));
@@ -623,11 +623,11 @@ export default function App() {
       const updated = prev.map((l) =>
         l.id === listId
           ? {
-              ...l,
-              items: (l.items || []).map((it) =>
-                it.id === itemId ? { ...it, completed } : it
-              )
-            }
+            ...l,
+            items: (l.items || []).map((it) =>
+              it.id === itemId ? { ...it, completed } : it
+            )
+          }
           : l
       );
       saveShoppingListsLocal(ownerId, updated);
@@ -654,11 +654,11 @@ export default function App() {
       const updated = prev.map((l) =>
         l.id === listId
           ? {
-              ...l,
-              items: (l.items || []).map((it) =>
-                it.id === itemId ? { ...it, text: trimmed } : it
-              )
-            }
+            ...l,
+            items: (l.items || []).map((it) =>
+              it.id === itemId ? { ...it, text: trimmed } : it
+            )
+          }
           : l
       );
       saveShoppingListsLocal(ownerId, updated);
@@ -728,7 +728,7 @@ export default function App() {
     e.preventDefault();
     if (!session?.user?.id) return;
     const parsed = parseFloat(initialBalanceInput) || 0;
-    
+
     try {
       await supabase.from('globals').insert({ user_id: session.user.id, balance: parsed });
       setBalance(parsed);
@@ -746,7 +746,7 @@ export default function App() {
 
     if (type === 'expense') {
       let matchedCategoryName = category;
-      
+
       // Fallback/mapping for any legacy option keys
       if (category === 'groceries') {
         matchedCategoryName = 'Alimentación';
@@ -782,7 +782,7 @@ export default function App() {
             'Servicios': 'home',
             'Otros': 'payments'
           };
-          
+
           updated = [
             ...prevCategories,
             {
@@ -986,51 +986,51 @@ export default function App() {
           .eq('id', txId);
         if (delErr) throw delErr;
 
-      if (tx.type === 'expense') {
-        const newBalance = balance + Number(tx.amount);
-        await supabase
-          .from('globals')
-          .update({ balance: newBalance })
-          .eq('user_id', effectiveUserId);
-
-        const { data: cat } = await supabase
-          .from('categories')
-          .select('*')
-          .eq('user_id', effectiveUserId)
-          .eq('name', tx.category_name)
-          .eq('month', activeMonth)
-          .maybeSingle();
-
-        if (cat) {
-          const newAmount = Math.max(0, Number(cat.amount) - Number(tx.amount));
+        if (tx.type === 'expense') {
+          const newBalance = balance + Number(tx.amount);
           await supabase
+            .from('globals')
+            .update({ balance: newBalance })
+            .eq('user_id', effectiveUserId);
+
+          const { data: cat } = await supabase
             .from('categories')
-            .update({ amount: newAmount })
-            .eq('id', cat.id);
-        }
-      } else {
-        const newBalance = Math.max(0, balance - Number(tx.amount));
-        await supabase
-          .from('globals')
-          .update({ balance: newBalance })
-          .eq('user_id', effectiveUserId);
+            .select('*')
+            .eq('user_id', effectiveUserId)
+            .eq('name', tx.category_name)
+            .eq('month', activeMonth)
+            .maybeSingle();
 
-        const { data: inc } = await supabase
-          .from('incomes')
-          .select('*')
-          .eq('user_id', effectiveUserId)
-          .eq('name', tx.category_name)
-          .eq('month', activeMonth)
-          .maybeSingle();
-
-        if (inc) {
-          const newAmount = Math.max(0, Number(inc.amount) - Number(tx.amount));
+          if (cat) {
+            const newAmount = Math.max(0, Number(cat.amount) - Number(tx.amount));
+            await supabase
+              .from('categories')
+              .update({ amount: newAmount })
+              .eq('id', cat.id);
+          }
+        } else {
+          const newBalance = Math.max(0, balance - Number(tx.amount));
           await supabase
+            .from('globals')
+            .update({ balance: newBalance })
+            .eq('user_id', effectiveUserId);
+
+          const { data: inc } = await supabase
             .from('incomes')
-            .update({ amount: newAmount })
-            .eq('id', inc.id);
+            .select('*')
+            .eq('user_id', effectiveUserId)
+            .eq('name', tx.category_name)
+            .eq('month', activeMonth)
+            .maybeSingle();
+
+          if (inc) {
+            const newAmount = Math.max(0, Number(inc.amount) - Number(tx.amount));
+            await supabase
+              .from('incomes')
+              .update({ amount: newAmount })
+              .eq('id', inc.id);
+          }
         }
-      }
       }
 
       await loadUserData(session.user.id, activeMonth, { seed: false });
@@ -1279,7 +1279,7 @@ export default function App() {
     try {
       // 1. Reset balance
       await supabase.from('globals').update({ balance: 0.00 }).eq('user_id', effectiveUserId);
-      
+
       // 2. Delete existing categories for active month
       await supabase.from('categories').delete().eq('user_id', effectiveUserId).eq('month', activeMonth);
 
@@ -1398,7 +1398,7 @@ export default function App() {
   // Calculate stats for Reports page
   // Savings Rate = (Savings / Income) * 100
   const savingsRate = income > 0 ? Math.max(0, Math.round((savings / income) * 100)) : 0;
-  
+
 
 
   return (
@@ -1584,7 +1584,7 @@ export default function App() {
                 Para empezar a gestionar tus finanzas correctamente, por favor introduce tu saldo bancario actual.
               </p>
             </div>
-            
+
             <form onSubmit={handleInitialBalanceSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <label className="text-label-sm font-label-sm text-on-surface-variant">Saldo Bancario Actual (€)</label>
