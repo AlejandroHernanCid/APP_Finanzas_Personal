@@ -149,7 +149,7 @@ export default function App() {
     };
   }, []);
 
-  // Subscribe to Auth Session changes 
+  // Subscribe to Auth Session changes
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
