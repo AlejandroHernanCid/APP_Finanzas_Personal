@@ -32,10 +32,10 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut, onRef
             </div>
           </div>
 
-          <nav className="flex gap-8 items-center relative">
+          <nav className="flex gap-4 lg:gap-6 items-center relative">
             <button
               onClick={() => setActiveTab('home')}
-              className={`font-semibold transition-colors px-4 py-2 rounded-lg ${activeTab === 'home'
+              className={`font-semibold transition-colors px-4 py-2 rounded-lg cursor-pointer ${activeTab === 'home'
                 ? 'text-primary bg-surface-container-low'
                 : 'text-on-surface-variant hover:bg-surface-container-low'
                 }`}
@@ -44,7 +44,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut, onRef
             </button>
             <button
               onClick={() => setActiveTab('reports')}
-              className={`font-semibold transition-colors px-4 py-2 rounded-lg ${activeTab === 'reports'
+              className={`font-semibold transition-colors px-4 py-2 rounded-lg cursor-pointer ${activeTab === 'reports'
                 ? 'text-primary bg-surface-container-low'
                 : 'text-on-surface-variant hover:bg-surface-container-low'
                 }`}
@@ -52,8 +52,23 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut, onRef
               Informes
             </button>
             <button
+              onClick={() => setActiveTab('shopping')}
+              className={`font-semibold transition-colors px-4 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer ${activeTab === 'shopping'
+                ? 'text-primary bg-surface-container-low'
+                : 'text-on-surface-variant hover:bg-surface-container-low'
+                }`}
+            >
+              <span
+                className="material-symbols-outlined text-[20px]"
+                style={{ fontVariationSettings: activeTab === 'shopping' ? "'FILL' 1" : "'FILL' 0" }}
+              >
+                shopping_cart
+              </span>
+              Compras
+            </button>
+            <button
               onClick={() => setActiveTab('settings')}
-              className={`font-semibold transition-colors px-4 py-2 rounded-lg ${activeTab === 'settings'
+              className={`font-semibold transition-colors px-4 py-2 rounded-lg cursor-pointer ${activeTab === 'settings'
                 ? 'text-primary bg-surface-container-low'
                 : 'text-on-surface-variant hover:bg-surface-container-low'
                 }`}
@@ -131,10 +146,10 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut, onRef
       </header>
 
       {/* BottomNavBar (Mobile) */}
-      <nav className="md:hidden fixed bottom-4 left-8 right-8 z-50 flex justify-around items-center px-6 py-2.5 bg-surface-container-lowest shadow-[0_4px_24px_rgba(15,23,42,0.12)] rounded-full border border-outline-variant/15">
+      <nav className="md:hidden fixed bottom-4 left-4 right-4 z-50 flex justify-around items-center px-2.5 py-2 bg-surface-container-lowest shadow-[0_4px_24px_rgba(15,23,42,0.12)] rounded-full border border-outline-variant/15">
         <button
           onClick={() => setActiveTab('home')}
-          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${activeTab === 'home'
+          className={`flex flex-col items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'home'
             ? 'bg-primary-container text-on-primary-container font-bold'
             : 'text-on-surface-variant hover:bg-surface-container-high'
             }`}
@@ -150,7 +165,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut, onRef
 
         <button
           onClick={() => setActiveTab('reports')}
-          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${activeTab === 'reports'
+          className={`flex flex-col items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'reports'
             ? 'bg-primary-container text-on-primary-container font-bold'
             : 'text-on-surface-variant hover:bg-surface-container-high'
             }`}
@@ -165,8 +180,24 @@ export default function Navbar({ activeTab, setActiveTab, user, onSignOut, onRef
         </button>
 
         <button
+          onClick={() => setActiveTab('shopping')}
+          className={`flex flex-col items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'shopping'
+            ? 'bg-primary-container text-on-primary-container font-bold'
+            : 'text-on-surface-variant hover:bg-surface-container-high'
+            }`}
+        >
+          <span
+            className="material-symbols-outlined"
+            style={{ fontVariationSettings: activeTab === 'shopping' ? "'FILL' 1" : "'FILL' 0" }}
+          >
+            shopping_cart
+          </span>
+          <span className="text-label-sm font-label-sm text-center mt-1">Compras</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('settings')}
-          className={`flex flex-col items-center justify-center rounded-full px-5 py-1.5 active:scale-95 transition-all ${activeTab === 'settings'
+          className={`flex flex-col items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 active:scale-95 transition-all cursor-pointer ${activeTab === 'settings'
             ? 'bg-primary-container text-on-primary-container font-bold'
             : 'text-on-surface-variant hover:bg-surface-container-high'
             }`}

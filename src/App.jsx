@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Navbar from './components/layout/Navbar';
 import DashboardView from './components/dashboard/DashboardView';
 import ReportsView from './components/reports/ReportsView';
+import ShoppingView from './components/shopping/ShoppingView';
 import SettingsView from './components/settings/SettingsView';
 import AuthView from './components/auth/AuthView';
 import { supabase } from './lib/supabaseClient';
@@ -15,6 +16,36 @@ const getCurrentMonthString = () => {
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   return `${yyyy}-${mm}`;
+};
+
+const generateUUID = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+};
+
+const saveShoppingListsLocal = (ownerId, lists) => {
+  if (!ownerId) return;
+  try {
+    localStorage.setItem(`truebalance-shopping-${ownerId}`, JSON.stringify(lists));
+  } catch (err) {
+    console.warn('Could not save shopping lists to localStorage:', err);
+  }
+};
+
+const readShoppingListsLocal = (ownerId) => {
+  if (!ownerId) return null;
+  try {
+    const raw = localStorage.getItem(`truebalance-shopping-${ownerId}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
 };
 
 export default function App() {
@@ -41,6 +72,7 @@ export default function App() {
   const [categories, setCategories] = useState([]);
   const [incomes, setIncomes] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [shoppingLists, setShoppingLists] = useState([]);
   
   // Shared accounts state
   const [effectiveUserId, setEffectiveUserId] = useState(null);
@@ -368,8 +400,327 @@ export default function App() {
         setTransactions(txData || []);
       }
 
+      // 6. Fetch shopping lists (with automatic localStorage fallback)
+      await loadShoppingLists(effectiveId);
+
     } catch (error) {
       console.warn('Could not sync user data with Supabase tables.', error);
+      await loadShoppingLists(userId);
+    }
+  };
+
+  const loadShoppingLists = async (ownerId) => {
+    if (!ownerId) return;
+    const localLists = readShoppingListsLocal(ownerId);
+    const syncedKey = `truebalance-shopping-synced-${ownerId}`;
+    const initKey = `truebalance-shopping-init-${ownerId}`;
+
+    try {
+      const { data: dbLists, error: dbErr } = await supabase
+        .from('shopping_lists')
+        .select('id, title, created_at, shopping_items(id, text, completed, created_at)')
+        .eq('user_id', ownerId)
+        .order('created_at', { ascending: true });
+
+      if (dbErr) throw dbErr;
+
+      const formatted = (dbLists || []).map((l) => ({
+        id: l.id,
+        title: l.title,
+        items: [...(l.shopping_items || [])]
+          .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+          .map((it) => ({
+            id: it.id,
+            text: it.text,
+            completed: Boolean(it.completed)
+          }))
+      }));
+
+      if (formatted.length > 0) {
+        localStorage.setItem(syncedKey, 'true');
+        localStorage.setItem(initKey, 'true');
+        saveShoppingListsLocal(ownerId, formatted);
+        setShoppingLists(formatted);
+        return;
+      }
+
+      // Migrate unsynced local lists to Supabase once tables become available
+      if (localLists && localLists.length > 0 && !localStorage.getItem(syncedKey)) {
+        for (const list of localLists) {
+          await supabase.from('shopping_lists').insert({
+            id: list.id,
+            user_id: ownerId,
+            title: list.title
+          });
+          if (list.items && list.items.length > 0) {
+            await supabase.from('shopping_items').insert(
+              list.items.map((item) => ({
+                id: item.id,
+                list_id: list.id,
+                user_id: ownerId,
+                text: item.text,
+                completed: Boolean(item.completed)
+              }))
+            );
+          }
+        }
+        localStorage.setItem(syncedKey, 'true');
+        localStorage.setItem(initKey, 'true');
+        setShoppingLists(localLists);
+        return;
+      }
+
+      // Initialize default shopping list on first visit
+      if (localLists === null && !localStorage.getItem(initKey)) {
+        const defaultList = {
+          id: generateUUID(),
+          title: 'Lista de la Compra',
+          items: []
+        };
+        await supabase.from('shopping_lists').insert({
+          id: defaultList.id,
+          user_id: ownerId,
+          title: defaultList.title
+        });
+        localStorage.setItem(syncedKey, 'true');
+        localStorage.setItem(initKey, 'true');
+        saveShoppingListsLocal(ownerId, [defaultList]);
+        setShoppingLists([defaultList]);
+        return;
+      }
+
+      saveShoppingListsLocal(ownerId, []);
+      setShoppingLists([]);
+    } catch {
+      // Automatic fallback to localStorage if Supabase tables are not created yet or offline
+      if (localLists !== null) {
+        setShoppingLists(localLists);
+      } else {
+        const defaultList = {
+          id: generateUUID(),
+          title: 'Lista de la Compra',
+          items: []
+        };
+        localStorage.setItem(initKey, 'true');
+        saveShoppingListsLocal(ownerId, [defaultList]);
+        setShoppingLists([defaultList]);
+      }
+    }
+  };
+
+  const handleAddShoppingList = async (title = 'Nueva lista') => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return null;
+
+    const newList = {
+      id: generateUUID(),
+      title: title.trim() || 'Nueva lista',
+      items: []
+    };
+
+    setShoppingLists((prev) => {
+      const updated = [...prev, newList];
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      const { error } = await supabase.from('shopping_lists').insert({
+        id: newList.id,
+        user_id: ownerId,
+        title: newList.title
+      });
+      if (!error) {
+        localStorage.setItem(`truebalance-shopping-synced-${ownerId}`, 'true');
+      }
+    } catch (err) {
+      console.warn('Shopping list saved locally (Supabase sync skipped):', err);
+    }
+
+    return newList.id;
+  };
+
+  const handleUpdateShoppingListTitle = async (listId, newTitle) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+    const trimmed = newTitle.trim();
+    if (!trimmed) return;
+
+    setShoppingLists((prev) => {
+      const updated = prev.map((l) => (l.id === listId ? { ...l, title: trimmed } : l));
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase
+        .from('shopping_lists')
+        .update({ title: trimmed })
+        .eq('id', listId);
+    } catch (err) {
+      console.warn('Shopping list title updated locally:', err);
+    }
+  };
+
+  const handleDeleteShoppingList = async (listId) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+
+    setShoppingLists((prev) => {
+      const updated = prev.filter((l) => l.id !== listId);
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase
+        .from('shopping_lists')
+        .delete()
+        .eq('id', listId);
+    } catch (err) {
+      console.warn('Shopping list deleted locally:', err);
+    }
+  };
+
+  const handleAddShoppingItem = async (listId, text) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    const newItem = {
+      id: generateUUID(),
+      text: trimmed,
+      completed: false
+    };
+
+    setShoppingLists((prev) => {
+      const updated = prev.map((l) =>
+        l.id === listId ? { ...l, items: [...(l.items || []), newItem] } : l
+      );
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase.from('shopping_items').insert({
+        id: newItem.id,
+        list_id: listId,
+        user_id: ownerId,
+        text: newItem.text,
+        completed: false
+      });
+    } catch (err) {
+      console.warn('Shopping item added locally:', err);
+    }
+  };
+
+  const handleToggleShoppingItem = async (listId, itemId, completed) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+
+    setShoppingLists((prev) => {
+      const updated = prev.map((l) =>
+        l.id === listId
+          ? {
+              ...l,
+              items: (l.items || []).map((it) =>
+                it.id === itemId ? { ...it, completed } : it
+              )
+            }
+          : l
+      );
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase
+        .from('shopping_items')
+        .update({ completed })
+        .eq('id', itemId);
+    } catch (err) {
+      console.warn('Shopping item toggled locally:', err);
+    }
+  };
+
+  const handleUpdateShoppingItemText = async (listId, itemId, newText) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+    const trimmed = newText.trim();
+    if (!trimmed) return;
+
+    setShoppingLists((prev) => {
+      const updated = prev.map((l) =>
+        l.id === listId
+          ? {
+              ...l,
+              items: (l.items || []).map((it) =>
+                it.id === itemId ? { ...it, text: trimmed } : it
+              )
+            }
+          : l
+      );
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase
+        .from('shopping_items')
+        .update({ text: trimmed })
+        .eq('id', itemId);
+    } catch (err) {
+      console.warn('Shopping item text updated locally:', err);
+    }
+  };
+
+  const handleDeleteShoppingItem = async (listId, itemId) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+
+    setShoppingLists((prev) => {
+      const updated = prev.map((l) =>
+        l.id === listId
+          ? { ...l, items: (l.items || []).filter((it) => it.id !== itemId) }
+          : l
+      );
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase
+        .from('shopping_items')
+        .delete()
+        .eq('id', itemId);
+    } catch (err) {
+      console.warn('Shopping item deleted locally:', err);
+    }
+  };
+
+  const handleClearCompletedShoppingItems = async (listId) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+
+    setShoppingLists((prev) => {
+      const updated = prev.map((l) =>
+        l.id === listId
+          ? { ...l, items: (l.items || []).filter((it) => !it.completed) }
+          : l
+      );
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase
+        .from('shopping_items')
+        .delete()
+        .eq('list_id', listId)
+        .eq('completed', true);
+    } catch (err) {
+      console.warn('Completed shopping items cleared locally:', err);
     }
   };
 
@@ -1117,6 +1468,20 @@ export default function App() {
             incomeSources={incomes}
             categories={categories}
             savingsRate={savingsRate}
+          />
+        )}
+
+        {activeTab === 'shopping' && (
+          <ShoppingView
+            lists={shoppingLists}
+            onAddList={handleAddShoppingList}
+            onUpdateListTitle={handleUpdateShoppingListTitle}
+            onDeleteList={handleDeleteShoppingList}
+            onAddItem={handleAddShoppingItem}
+            onToggleItem={handleToggleShoppingItem}
+            onUpdateItemText={handleUpdateShoppingItemText}
+            onDeleteItem={handleDeleteShoppingItem}
+            onClearCompleted={handleClearCompletedShoppingItems}
           />
         )}
 
