@@ -446,7 +446,7 @@ export default function ShoppingListCard({
                     >
                       −
                     </button>
-                    <span className="min-w-[1.25rem] text-center text-xs font-bold text-on-surface tabular-nums">
+                    <span className="min-w-[1.25rem] text-center text-[13px] font-black text-on-surface tabular-nums">
                       {itemQuantity}
                     </span>
                     <button
@@ -520,7 +520,7 @@ export default function ShoppingListCard({
                 >
                   −
                 </button>
-                <span className="min-w-[1.25rem] text-center text-xs font-bold text-on-surface tabular-nums">
+                <span className="min-w-[1.25rem] text-center text-[13px] font-black text-on-surface tabular-nums">
                   {newItemQuantity}
                 </span>
                 <button
