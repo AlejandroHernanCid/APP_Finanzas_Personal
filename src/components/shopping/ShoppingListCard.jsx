@@ -62,6 +62,7 @@ export default function ShoppingListCard({
   onAddItem,
   onToggleItem,
   onUpdateItemText,
+  onUpdateItemQuantity,
   onRequestDeleteItem,
   onClearCompleted
 }) {
@@ -71,6 +72,7 @@ export default function ShoppingListCard({
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
 
   const [newItemText, setNewItemText] = useState('');
+  const [newItemQuantity, setNewItemQuantity] = useState(1);
   const [editingItemId, setEditingItemId] = useState(null);
   const [editingItemDraft, setEditingItemDraft] = useState('');
 
@@ -163,8 +165,9 @@ export default function ShoppingListCard({
     e.preventDefault();
     const trimmed = newItemText.trim();
     if (!trimmed) return;
-    onAddItem(list.id, trimmed);
+    onAddItem(list.id, trimmed, newItemQuantity);
     setNewItemText('');
+    setNewItemQuantity(1);
     if (newItemInputRef.current) {
       newItemInputRef.current.focus();
     }
@@ -197,13 +200,17 @@ export default function ShoppingListCard({
 
   const items = list.items || [];
   const completedCount = items.filter((i) => i.completed).length;
+  const progressPercent = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
+  const orderedItems = [...items].sort(
+    (a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed))
+  );
   const activeColor = LIST_COLORS.find((c) => c.id === list.color) || LIST_COLORS[0];
 
   return (
     <section className={`rounded-[28px] border ambient-shadow overflow-visible transition-colors ${activeColor.card}`}>
-      {/* Cabecera de la tarjeta con título editable, selector de color y menú de opciones */}
+      {/* Cabecera de la tarjeta con título editable, contador, selector de color y menú de opciones */}
       <div className={`flex items-center justify-between gap-2 px-6 py-4 border-b ${activeColor.headerBorder}`}>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 flex items-center gap-2">
           {isEditingTitle ? (
             <input
               ref={titleInputRef}
@@ -217,19 +224,29 @@ export default function ShoppingListCard({
               className="w-full bg-surface-container-lowest dark:bg-surface border border-primary rounded-xl px-3 py-1 text-headline-sm font-bold text-on-surface outline-none shadow-xs"
             />
           ) : (
-            <button
-              type="button"
-              onClick={startEditingTitle}
-              title="Pulsa para editar el título de la lista"
-              className="group/title flex items-center gap-2 max-w-full text-left cursor-pointer rounded-lg py-0.5 focus:outline-none"
-            >
-              <h2 className="text-headline-sm font-bold text-on-surface group-hover/title:text-primary transition-colors truncate">
-                {list.title}
-              </h2>
-              <span className="material-symbols-outlined text-[18px] text-outline opacity-60 group-hover/title:opacity-100 group-hover/title:text-primary transition-all shrink-0">
-                edit
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={startEditingTitle}
+                title="Pulsa para editar el título de la lista"
+                className="group/title flex items-center gap-2 min-w-0 text-left cursor-pointer rounded-lg py-0.5 focus:outline-none"
+              >
+                <h2 className="text-headline-sm font-bold text-on-surface group-hover/title:text-primary transition-colors truncate">
+                  {list.title}
+                </h2>
+                <span className="material-symbols-outlined text-[18px] text-outline opacity-60 group-hover/title:opacity-100 group-hover/title:text-primary transition-all shrink-0">
+                  edit
+                </span>
+              </button>
+              {items.length > 0 && (
+                <span
+                  className="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface-container-lowest/90 dark:bg-surface/80 text-on-surface-variant border border-outline-variant/25 tabular-nums"
+                  title={`${completedCount} de ${items.length} completados`}
+                >
+                  {completedCount}/{items.length}
+                </span>
+              )}
+            </>
           )}
         </div>
 
@@ -339,10 +356,23 @@ export default function ShoppingListCard({
         </div>
       </div>
 
+      {/* Barra de progreso */}
+      {items.length > 0 && (
+        <div className="h-1 w-full bg-outline-variant/20 overflow-hidden">
+          <div
+            className={`h-full transition-all duration-300 ${
+              completedCount === items.length ? 'bg-emerald-500' : 'bg-primary'
+            }`}
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+      )}
+
       {/* Cuerpo de la tarjeta: ítems con checkbox circular + botón punteado inferior */}
       <div className="p-4 sm:p-5 flex flex-col gap-3">
-        {items.map((item) => {
+        {orderedItems.map((item) => {
           const isEditingThisItem = editingItemId === item.id;
+          const itemQuantity = Math.max(1, Number(item.quantity) || 1);
 
           return (
             <div
@@ -402,9 +432,34 @@ export default function ShoppingListCard({
                 )}
               </div>
 
-              {/* Acciones individuales del producto: Editar / Eliminar */}
+              {/* Cantidad y acciones individuales del producto */}
               {!isEditingThisItem && (
-                <div className="flex items-center gap-0.5 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-0.5 bg-surface-container-low/80 dark:bg-surface-container rounded-full px-1 py-0.5 border border-outline-variant/20">
+                    <button
+                      type="button"
+                      onClick={() => onUpdateItemQuantity?.(list.id, item.id, Math.max(1, itemQuantity - 1))}
+                      disabled={itemQuantity <= 1}
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high/70 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer text-xs font-bold"
+                      title="Reducir cantidad"
+                      aria-label={`Reducir cantidad de ${item.text}`}
+                    >
+                      −
+                    </button>
+                    <span className="min-w-[1.25rem] text-center text-xs font-bold text-on-surface tabular-nums">
+                      {itemQuantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateItemQuantity?.(list.id, item.id, itemQuantity + 1)}
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high/70 transition-colors cursor-pointer text-xs font-bold"
+                      title="Aumentar cantidad"
+                      aria-label={`Aumentar cantidad de ${item.text}`}
+                    >
+                      +
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => startEditingItem(item)}
@@ -454,12 +509,36 @@ export default function ShoppingListCard({
           />
 
           {newItemText.trim().length > 0 && (
-            <button
-              type="submit"
-              className="bg-primary text-on-primary hover:bg-on-primary-fixed-variant px-3 py-1 rounded-xl text-label-sm font-bold transition-all cursor-pointer active:scale-95 shrink-0"
-            >
-              Añadir
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-0.5 bg-surface-container-low dark:bg-surface-container rounded-full px-1 py-0.5 border border-outline-variant/25">
+                <button
+                  type="button"
+                  onClick={() => setNewItemQuantity((q) => Math.max(1, q - 1))}
+                  disabled={newItemQuantity <= 1}
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer text-xs font-bold"
+                  aria-label="Reducir cantidad inicial"
+                >
+                  −
+                </button>
+                <span className="min-w-[1.25rem] text-center text-xs font-bold text-on-surface tabular-nums">
+                  {newItemQuantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setNewItemQuantity((q) => q + 1)}
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer text-xs font-bold"
+                  aria-label="Aumentar cantidad inicial"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="submit"
+                className="bg-primary text-on-primary hover:bg-on-primary-fixed-variant px-3 py-1 rounded-xl text-label-sm font-bold transition-all cursor-pointer active:scale-95 shrink-0"
+              >
+                Añadir
+              </button>
+            </div>
           )}
         </form>
       </div>

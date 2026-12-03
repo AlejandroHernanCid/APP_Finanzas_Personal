@@ -10,6 +10,7 @@ export default function ShoppingView({
   onAddItem,
   onToggleItem,
   onUpdateItemText,
+  onUpdateItemQuantity,
   onDeleteItem,
   onClearCompleted
 }) {
@@ -89,6 +90,7 @@ export default function ShoppingView({
               onAddItem={onAddItem}
               onToggleItem={onToggleItem}
               onUpdateItemText={onUpdateItemText}
+              onUpdateItemQuantity={onUpdateItemQuantity}
               onRequestDeleteItem={(targetItem) =>
                 setItemToDelete({ listId: list.id, item: targetItem })
               }

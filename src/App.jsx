@@ -182,6 +182,39 @@ export default function App() {
     fetchShares();
   }, [session, activeMonth]);
 
+  // Real-time sync for shopping lists and items across shared accounts / devices
+  useEffect(() => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+
+    let refreshTimer = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        loadShoppingLists(ownerId);
+      }, 150);
+    };
+
+    const channel = supabase
+      .channel(`shopping-realtime-${ownerId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'shopping_lists' },
+        scheduleRefresh
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'shopping_items' },
+        scheduleRefresh
+      )
+      .subscribe();
+
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      supabase.removeChannel(channel);
+    };
+  }, [effectiveUserId, session?.user?.id]);
+
   const fetchShares = async () => {
     if (!session?.user?.id) return;
     try {
@@ -418,7 +451,7 @@ export default function App() {
     try {
       const { data: dbLists, error: dbErr } = await supabase
         .from('shopping_lists')
-        .select('id, title, color, created_at, shopping_items(id, text, completed, created_at)')
+        .select('id, title, color, created_at, shopping_items(id, text, completed, quantity, created_at)')
         .eq('user_id', ownerId)
         .order('created_at', { ascending: true });
 
@@ -433,7 +466,8 @@ export default function App() {
           .map((it) => ({
             id: it.id,
             text: it.text,
-            completed: Boolean(it.completed)
+            completed: Boolean(it.completed),
+            quantity: Math.max(1, Number(it.quantity) || 1)
           }))
       }));
 
@@ -461,7 +495,8 @@ export default function App() {
                 list_id: list.id,
                 user_id: ownerId,
                 text: item.text,
-                completed: Boolean(item.completed)
+                completed: Boolean(item.completed),
+                quantity: Math.max(1, Number(item.quantity) || 1)
               }))
             );
           }
@@ -609,16 +644,18 @@ export default function App() {
     }
   };
 
-  const handleAddShoppingItem = async (listId, text) => {
+  const handleAddShoppingItem = async (listId, text, quantity = 1) => {
     const ownerId = effectiveUserId || session?.user?.id;
     if (!ownerId) return;
     const trimmed = text.trim();
     if (!trimmed) return;
+    const safeQuantity = Math.max(1, Number(quantity) || 1);
 
     const newItem = {
       id: generateUUID(),
       text: trimmed,
-      completed: false
+      completed: false,
+      quantity: safeQuantity
     };
 
     setShoppingLists((prev) => {
@@ -635,7 +672,8 @@ export default function App() {
         list_id: listId,
         user_id: ownerId,
         text: newItem.text,
-        completed: false
+        completed: false,
+        quantity: safeQuantity
       });
     } catch (err) {
       console.warn('Shopping item added locally:', err);
@@ -699,6 +737,36 @@ export default function App() {
         .eq('id', itemId);
     } catch (err) {
       console.warn('Shopping item text updated locally:', err);
+    }
+  };
+
+  const handleUpdateShoppingItemQuantity = async (listId, itemId, quantity) => {
+    const ownerId = effectiveUserId || session?.user?.id;
+    if (!ownerId) return;
+    const safeQuantity = Math.max(1, Number(quantity) || 1);
+
+    setShoppingLists((prev) => {
+      const updated = prev.map((l) =>
+        l.id === listId
+          ? {
+            ...l,
+            items: (l.items || []).map((it) =>
+              it.id === itemId ? { ...it, quantity: safeQuantity } : it
+            )
+          }
+          : l
+      );
+      saveShoppingListsLocal(ownerId, updated);
+      return updated;
+    });
+
+    try {
+      await supabase
+        .from('shopping_items')
+        .update({ quantity: safeQuantity })
+        .eq('id', itemId);
+    } catch (err) {
+      console.warn('Shopping item quantity updated locally:', err);
     }
   };
 
@@ -1508,6 +1576,7 @@ export default function App() {
             onAddItem={handleAddShoppingItem}
             onToggleItem={handleToggleShoppingItem}
             onUpdateItemText={handleUpdateShoppingItemText}
+            onUpdateItemQuantity={handleUpdateShoppingItemQuantity}
             onDeleteItem={handleDeleteShoppingItem}
             onClearCompleted={handleClearCompletedShoppingItems}
           />
